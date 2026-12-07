@@ -1,0 +1,82 @@
+# Loopy
+
+App pessoal de rotina, em português e com tema escuro, que funciona sem internet. Ele reúne comida, água, treino, agenda com lembretes, notas, rotina semanal, marmitas, lista de compras e progresso. É um **PWA**: instala pelo navegador e roda offline. Quando há conexão, sincroniza com o Supabase.
+
+## Funcionalidades
+
+- **Início:** painel do dia com calorias (consumido, gasto e restante), macros, água, passos, treino, semana, próximos compromissos e notas fixadas.
+- **Comida:** refeições por dia, busca de alimentos, alimento próprio, leitor de código de barras (com Open Food Facts), fotos e "copiar dia".
+- **Água:** copos configuráveis e meta calculada pelo peso.
+- **Treino:** registro com kcal estimadas, fichas com modo execução e timer de descanso.
+- **Agenda:** calendário, recorrência e lembretes por push com os botões "Concluir" e "Adiar 10 min".
+- **Notas:** cores, fixar, checklist e salvamento automático.
+- **Rotina:** timeline semanal com blocos e lembretes.
+- **Marmitas e compras:** receitas com nutrientes por porção e lista de compras gerada a partir delas.
+- **Progresso:** peso e medidas com gráfico.
+- **Configurações:** backup em JSON (com fotos), status do sync, notificações e "apagar tudo".
+
+Todo item pode ser criado, editado e excluído. A exclusão pode ser desfeita.
+
+## Stack
+
+| Parte | Tecnologia |
+|---|---|
+| App | React 18, TypeScript (strict), Vite 5, React Router 6 e CSS Modules |
+| Dados locais | Dexie 4 (IndexedDB). A interface lê só daqui. |
+| Servidor | Supabase: Postgres com RLS, Auth, Storage, Realtime e Edge Function |
+| PWA | vite-plugin-pwa (injectManifest) e Workbox |
+| Push | Web Push, enviado pela Edge Function `send-reminders` que o pg_cron chama a cada minuto |
+| Testes | Vitest, Testing Library e fake-indexeddb |
+
+## Rodando localmente
+
+```bash
+npm install
+cp .env.example .env    # preencha com os dados do seu projeto Supabase
+npm run dev             # http://localhost:5173 (também abre pelo IP da rede no celular)
+```
+
+Sem o `.env` preenchido, o app funciona em **modo só local**, sem login e sem sincronização.
+
+| Comando | O que faz |
+|---|---|
+| `npm run build` | Typecheck e build de produção em `dist/` |
+| `npm test` | Testes |
+| `npm run lint` | ESLint |
+| `npm run icons` | Regera os ícones a partir de `public/icons/icon.svg` |
+| `npm run seed:sql` | Regera `supabase/seed.sql` a partir de `src/db/seedData.ts` |
+
+### Variáveis de ambiente (`.env`)
+
+| Variável | O que é |
+|---|---|
+| `VITE_SUPABASE_URL` | URL do projeto, no formato `https://SEU-REF.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | Chave **pública** (anon ou publishable). Nunca use a `service_role`. |
+| `VITE_VAPID_PUBLIC` | Chave pública VAPID. Se ficar vazia, o push fica desligado. |
+
+## Supabase
+
+As migrations ficam em `supabase/migrations/`:
+
+| Migration | O que faz |
+|---|---|
+| `0001_schema.sql` | Tabelas |
+| `0002_rls.sql` | Políticas de acesso (RLS) |
+| `0003_storage.sql` | Bucket de fotos |
+| `0004_cron.sql` | Agendamento dos lembretes |
+| `0005_realtime.sql` | Atualização em tempo real entre aparelhos |
+
+O passo a passo completo, incluindo o push, está em [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+
+## Deploy e celular
+
+- **Hospedagem:** publique na Vercel (`vercel.json`) ou na Netlify (`public/_redirects`). Câmera, push e instalação precisam de **HTTPS**.
+- **Instalar no Android:** no Chrome, toque em **⋮ → Instalar app**.
+- **Gerar um APK:** veja [docs/APK_TWA.md](docs/APK_TWA.md).
+
+## Documentação
+
+- [docs/ARQUITETURA.md](docs/ARQUITETURA.md): pastas, rotas, sync offline-first, fotos e lembretes.
+- [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md): configurar o backend e o push.
+- [docs/APK_TWA.md](docs/APK_TWA.md): empacotar como APK.
+- [docs/RELATORIO_FINAL.md](docs/RELATORIO_FINAL.md): o que funciona offline, limitações de PWA e decisões técnicas.
