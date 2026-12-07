@@ -1,0 +1,14 @@
+.wrap {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + var(--safe-bottom));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--surface-2);
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, .5);
+}

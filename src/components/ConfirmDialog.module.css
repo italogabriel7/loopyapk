@@ -1,0 +1,22 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, .6);
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+.buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.primary { background: var(--accent); color: var(--on-accent); }
+.danger { background: var(--danger); color: #fff; }

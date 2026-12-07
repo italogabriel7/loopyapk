@@ -1,0 +1,15 @@
+.tabs {
+  display: flex;
+  height: 40px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.tab {
+  flex: 1;
+  border-radius: 10px;
+  color: var(--text-2);
+  font-weight: 500;
+  transition: background 150ms, color 150ms;
+}
+.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }

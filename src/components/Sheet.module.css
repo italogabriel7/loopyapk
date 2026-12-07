@@ -1,0 +1,61 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0);
+  transition: background 220ms var(--ease-sheet);
+}
+.overlayIn { background: rgba(0, 0, 0, .6); }
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: 88dvh;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  transition: transform 220ms var(--ease-sheet);
+  will-change: transform;
+}
+.tall { height: 92dvh; max-height: 92dvh; }
+
+.header {
+  flex: none;
+  padding: 8px 12px 4px 20px;
+  touch-action: none;
+  cursor: grab;
+}
+.handle {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 8px;
+  border-radius: 2px;
+  background: var(--divider);
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.actions { display: flex; align-items: center; gap: 4px; }
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 20px 20px;
+}
+
+.footer {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px calc(12px + var(--safe-bottom));
+  border-top: 1px solid var(--divider);
+}

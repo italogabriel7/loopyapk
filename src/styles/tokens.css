@@ -1,0 +1,46 @@
+:root {
+  --bg:            #0B0B0C;  /* fundo de todas as telas */
+  --surface:       #1A1A1C;  /* cards, bottom bar, sheets */
+  --surface-2:     #242427;  /* campos, chips não selecionados, trilha dos anéis */
+  --accent:        #E2FF1F;  /* seleção, barras, item ativo, botão principal, FAB */
+  --on-accent:     #0B0B0C;
+  --calories:      #FF5A1F;  /* calorias consumidas */
+  --burned:        #5B8DEF;  /* calorias gastas / duração */
+  --water:         #2EC5FF;
+  --steps:         #E2FF1F;
+  --success:       #3DDC84;
+  --danger:        #FF4D4F;
+  --text:          #FFFFFF;
+  --text-2:        #9A9AA0;
+  --divider:       #2C2C30;
+
+  /* blocos da rotina */
+  --blk-faculdade: #8E7CFF;
+  --blk-academia:  #3DDC84;
+  --blk-trabalho:  #5B8DEF;
+  --blk-refeicao:  #FF9F43;
+  --blk-estudo:    #E2FF1F;
+  --blk-sono:      #6B6B75;
+  --blk-outro:     #9A9AA0;
+
+  /* cores de nota */
+  --note-default:  #1A1A1C;
+  --note-lime:     #2A3008;
+  --note-orange:   #3A1E10;
+  --note-blue:     #142238;
+  --note-purple:   #241F3D;
+  --note-green:    #0F2E1D;
+
+  /* layout */
+  --screen-x: 20px;
+  --bottombar-h: 72px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --gap-card: 12px;
+  --radius-card: 16px;
+  --radius-field: 12px;
+  --touch: 44px;
+  --ease-sheet: cubic-bezier(.2, .8, .2, 1);
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

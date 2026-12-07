@@ -1,0 +1,5 @@
+.page { display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; }
+.body { flex: 1; padding-bottom: 24px; }
+.dots { display: flex; gap: 6px; }
+.dots > span { width: 24px; height: 4px; border-radius: 2px; background: var(--surface-2); transition: background 200ms; }
+.dots > .dotOn { background: var(--accent); }

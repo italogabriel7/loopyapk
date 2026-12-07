@@ -1,0 +1,25 @@
+.grid { columns: 2; column-gap: 12px; }
+.card {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 16px;
+  text-align: left;
+  color: var(--text);
+  break-inside: avoid;
+}
+.cover { width: 100%; max-height: 160px; object-fit: cover; }
+.inner { display: flex; flex-direction: column; gap: 6px; padding: 14px; }
+.pin { position: absolute; top: 10px; right: 10px; color: var(--accent); }
+.body {
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+  color: var(--text-2);
+}

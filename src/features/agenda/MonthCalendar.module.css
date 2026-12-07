@@ -1,0 +1,23 @@
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.head { padding: 4px 0; }
+.day {
+  position: relative;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.out { color: var(--text-2); opacity: .5; }
+.today { color: var(--accent); font-weight: 700; }
+.sel { background: var(--accent); color: var(--on-accent); font-weight: 700; opacity: 1; }
+.dot {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.sel .dot { background: var(--on-accent); }

@@ -1,0 +1,239 @@
+import { db } from '../db/schema';
+import { settings } from '../db/settings';
+import type { AgendaEvent, ReminderRow, RoutineBlock } from '../db/types';
+import { nextOccurrences } from '../domain/recurrence';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { eventRepo } from '../repos/eventRepo';
+import { ROUTINE_LABEL } from '../repos/routineRepo';
+import { engine, outbox } from '../sync';
+
+// ---------------------------------------------------------------------------
+// Permissão e inscrição (Web Push)
+// ---------------------------------------------------------------------------
+
+const VAPID = import.meta.env.VITE_VAPID_PUBLIC;
+
+export const pushSupported = () =>
+  typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+export const notificationPermission = (): NotificationPermission | 'unsupported' =>
+  'Notification' in window ? Notification.permission : 'unsupported';
+
+function urlBase64ToUint8Array(base64: string) {
+  const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+/** Só chamar depois de um clique ("Ativar lembretes"). */
+export async function requestPermission(): Promise<NotificationPermission> {
+  if (!('Notification' in window)) return 'denied';
+  return Notification.requestPermission();
+}
+
+/** Inscreve este aparelho no push e registra a subscription no Supabase. */
+export async function subscribe(): Promise<'ok' | 'sem-vapid' | 'sem-supabase'> {
+  if (!isSupabaseConfigured) return 'sem-supabase';
+  if (!VAPID) return 'sem-vapid';
+  const reg = await navigator.serviceWorker.ready;
+  const sub =
+    (await reg.pushManager.getSubscription()) ??
+    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID) }));
+  const json = sub.toJSON();
+  const { error } = await supabase.from('push_subscriptions').upsert(
+    {
+      endpoint: sub.endpoint,
+      p256dh: json.keys?.p256dh,
+      auth: json.keys?.auth,
+      device_label: deviceLabel(),
+      updated_at: new Date().toISOString(),
+      deleted_at: null
+    },
+    { onConflict: 'endpoint' }
+  );
+  if (error) throw new Error(error.message);
+  await settings.set('pushEnabled', true);
+  return 'ok';
+}
+
+export async function unsubscribe() {
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  if (sub) {
+    if (isSupabaseConfigured) await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+    await sub.unsubscribe();
+  }
+  await settings.set('pushEnabled', false);
+}
+
+function deviceLabel() {
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return 'Android';
+  if (/iPhone|iPad/i.test(ua)) return 'iOS';
+  if (/Windows/i.test(ua)) return 'Windows';
+  if (/Mac/i.test(ua)) return 'Mac';
+  return 'Navegador';
+}
+
+/** Notificação local na hora + um push real pelo servidor (chega em até 1 min). */
+export async function testNotification() {
+  const reg = await navigator.serviceWorker.ready;
+  await reg.showNotification('Loopy', { body: 'Notificações funcionando ✓', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: 'teste' });
+  if (isSupabaseConfigured && (await settings.get('pushEnabled', false))) {
+    await outbox.enqueue({
+      kind: 'reminder.insert',
+      reminder: {
+        id: crypto.randomUUID(),
+        eventId: crypto.randomUUID(),
+        fireAt: new Date().toISOString(),
+        title: 'Loopy (push)',
+        body: 'Este veio do servidor ✓',
+        url: '/configuracoes'
+      }
+    });
+    void engine.sync().catch(() => undefined);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Agendamento (tabela reminders, via outbox; funciona offline e sobe depois)
+// ---------------------------------------------------------------------------
+
+const OCCURRENCES = 10;
+const localKey = (eventId: string) => `reminders:${eventId}`;
+
+function reminderBody(at: Date, minutesBefore: number, allDay: boolean) {
+  const hora = at.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  if (allDay) return 'Hoje';
+  if (minutesBefore === 0) return `Agora, ${hora}`;
+  if (minutesBefore < 60) return `Em ${minutesBefore} min (${hora})`;
+  if (minutesBefore < 1440) return `Em ${minutesBefore / 60} h (${hora})`;
+  return `Amanhã, ${at.toLocaleDateString('pt-BR', { weekday: 'long' })} às ${hora}`;
+}
+
+/** Linhas de reminders para as próximas ocorrências (só disparos no futuro). */
+export function buildReminders(e: AgendaEvent, now = new Date()): ReminderRow[] {
+  if (e.done || e.deletedAt || e.remindMinutesBefore.length === 0) return [];
+  // Ocorrências que começam no futuro (dia inteiro: inclui hoje, cujo lembrete é às 08:00).
+  const from = e.allDay ? new Date(now.getTime() - 24 * 3600_000) : now;
+  const occ = nextOccurrences(e, from, OCCURRENCES + 1);
+  const rows: ReminderRow[] = [];
+  for (const at of occ) {
+    const base = e.allDay ? new Date(at.getFullYear(), at.getMonth(), at.getDate(), 8, 0) : at;
+    for (const m of e.remindMinutesBefore) {
+      const fire = new Date(base.getTime() - m * 60_000);
+      if (fire > now) {
+        rows.push({ id: crypto.randomUUID(), eventId: e.id, fireAt: fire.toISOString(), title: e.title, body: reminderBody(base, m, e.allDay), url: `/agenda/${e.id}` });
+      }
+    }
+  }
+  return rows.sort((a, b) => a.fireAt.localeCompare(b.fireAt)).slice(0, OCCURRENCES * e.remindMinutesBefore.length);
+}
+
+/** Apaga os lembretes pendentes do evento e agenda de novo. */
+export async function scheduleEvent(e: AgendaEvent) {
+  const rows = buildReminders(e);
+  await settings.set(localKey(e.id), rows);
+  if (isSupabaseConfigured) await outbox.enqueue({ kind: 'reminders.replace', eventId: e.id, reminders: rows });
+  const ids = rows.map((r) => r.id);
+  if (ids.join() !== e.pushIds.join()) await eventRepo.update(e.id, { pushIds: ids });
+  armLocalTimers();
+}
+
+export async function cancelEvent(eventId: string) {
+  await settings.remove(localKey(eventId));
+  if (isSupabaseConfigured) await outbox.enqueue({ kind: 'reminders.cancel', eventId });
+  armLocalTimers();
+}
+
+/** "Adiar 10 min" vindo da URL /agenda/:id?adiar=10. */
+export async function snoozeEvent(e: AgendaEvent, minutes = 10) {
+  const row: ReminderRow = {
+    id: crypto.randomUUID(),
+    eventId: e.id,
+    fireAt: new Date(Date.now() + minutes * 60_000).toISOString(),
+    title: e.title,
+    body: `Adiado ${minutes} min`,
+    url: `/agenda/${e.id}`
+  };
+  const cur = await settings.get<ReminderRow[]>(localKey(e.id), []);
+  await settings.set(localKey(e.id), [...cur, row]);
+  if (isSupabaseConfigured) await outbox.enqueue({ kind: 'reminder.insert', reminder: row });
+  armLocalTimers();
+}
+
+/** Lembrete semanal no início de um bloco da rotina (próximas 10 semanas). */
+export async function scheduleRoutineBlock(b: RoutineBlock) {
+  if (!b.remind || b.deletedAt) return cancelEvent(b.id);
+  const now = new Date();
+  const [h, m] = b.startTime.split(':').map(Number);
+  const first = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+  first.setDate(first.getDate() + ((b.weekday - first.getDay() + 7) % 7));
+  const rows: ReminderRow[] = nextOccurrences({ start: first.toISOString(), repeat: 'weekly' }, now, OCCURRENCES).map((at) => ({
+    id: crypto.randomUUID(),
+    eventId: b.id,
+    fireAt: at.toISOString(),
+    title: `${ROUTINE_LABEL[b.type]}${b.title ? `: ${b.title}` : ''}`,
+    body: `Começa agora (${b.startTime}–${b.endTime})`,
+    url: '/rotina'
+  }));
+  await settings.set(localKey(b.id), rows);
+  if (isSupabaseConfigured) await outbox.enqueue({ kind: 'reminders.replace', eventId: b.id, reminders: rows });
+  armLocalTimers();
+}
+
+/** Ao abrir o app: renova lembretes repetidos que estão acabando (ex.: depois de 10 ocorrências). */
+export async function refreshRecurringReminders() {
+  const now = new Date().toISOString();
+  for (const e of await eventRepo.all()) {
+    if (e.done || e.repeat === 'none' || !e.remindMinutesBefore.length) continue;
+    const rows = await settings.get<ReminderRow[]>(localKey(e.id), []);
+    if (rows.filter((r) => r.fireAt > now).length < 3) await scheduleEvent(e);
+  }
+  for (const b of (await db.routine.toArray()).filter((x) => x.remind && !x.deletedAt)) {
+    const rows = await settings.get<ReminderRow[]>(localKey(b.id), []);
+    if (rows.filter((r) => r.fireAt > now).length < 3) await scheduleRoutineBlock(b);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Fallback com o app aberto: dispara localmente e marca acked para o servidor não repetir
+// ---------------------------------------------------------------------------
+
+const fired = new Set<string>();
+let timer: ReturnType<typeof setInterval> | undefined;
+
+async function checkDue() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = Date.now();
+  const all = await db.settings.where('key').startsWith('reminders:').toArray();
+  for (const s of all) {
+    for (const r of s.value as ReminderRow[]) {
+      const t = Date.parse(r.fireAt);
+      if (t <= now && now - t < 90_000 && !fired.has(r.id)) {
+        fired.add(r.id);
+        const reg = await navigator.serviceWorker.ready;
+        const options: NotificationOptions & { actions?: { action: string; title: string }[] } = {
+          body: r.body,
+          icon: '/icons/icon-192.png',
+          badge: '/icons/icon-192.png',
+          tag: r.eventId,
+          data: { url: r.url, eventId: r.eventId, title: r.title, body: r.body },
+          actions: r.url.startsWith('/agenda/') ? [{ action: 'done', title: 'Concluir' }, { action: 'snooze', title: 'Adiar 10 min' }] : []
+        };
+        await reg.showNotification(r.title, options);
+        if (isSupabaseConfigured) {
+          await outbox.enqueue({ kind: 'reminder.ack', id: r.id });
+          void engine.sync().catch(() => undefined);
+        }
+      }
+    }
+  }
+}
+
+export function armLocalTimers() {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+  if (timer) return;
+  timer = setInterval(() => void checkDue().catch(() => undefined), 15_000);
+  void checkDue().catch(() => undefined);
+}

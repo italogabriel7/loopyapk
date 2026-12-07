@@ -1,0 +1,23 @@
+.page { display: flex; flex-direction: column; gap: 12px; min-height: 100dvh; transition: background 200ms; }
+.title, .body, .item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+}
+.title { font-size: 22px; font-weight: 600; min-height: 44px; }
+.body { font-size: 16px; line-height: 1.5; resize: none; }
+.item { flex: 1; min-height: 44px; font-size: 16px; }
+.check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 10px;
+  border: 2px solid var(--text-2);
+  border-radius: 6px;
+}
+.check[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.title::placeholder, .body::placeholder, .item::placeholder { color: var(--text-2); }

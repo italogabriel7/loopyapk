@@ -1,0 +1,27 @@
+.toast {
+  position: fixed;
+  left: var(--screen-x);
+  right: var(--screen-x);
+  bottom: calc(88px + var(--safe-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 4px 4px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  animation: rise 200ms var(--ease-sheet);
+}
+.toast > span { flex: 1; }
+.undo {
+  min-height: var(--touch);
+  padding: 0 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+@keyframes rise {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
