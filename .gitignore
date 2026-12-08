@@ -11,3 +11,4 @@ supabase/.branches
 *.tsbuildinfo
 supabase/colar-no-sql-editor.sql
 supabase/colar-push.sql
+supabase/.push-secrets-*
