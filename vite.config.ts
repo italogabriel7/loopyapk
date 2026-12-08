@@ -17,7 +17,7 @@ export default defineConfig({
       filename: 'sw.ts',
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png', 'robots.txt'],
+      includeAssets: ['icons/icon.svg', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'robots.txt'],
       manifest: {
         id: '/',
         name: 'Loopy',
@@ -43,7 +43,7 @@ export default defineConfig({
         ]
       },
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}']
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,webmanifest,woff2}']
       },
       devOptions: {
         enabled: true,

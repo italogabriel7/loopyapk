@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronLeft, ChevronRight, Loader2, Share2, X } from 'lucide-react';
-import { Mascot } from '../../components/mascot/Mascot';
+import { Mascot } from '../../components/brand/Mascot';
 import { useToast } from '../../components/Toast';
 import { db } from '../../db/schema';
 import { fmtMonth, fmtNum, shiftDay, today } from '../../domain/dates';
@@ -53,7 +53,7 @@ export default function WrappedPage() {
       big: stats.topLift ? `${fmtNum(stats.topLift.weightKg, 1)} kg` : 'Sem cargas',
       sub: stats.topLift?.exercise ?? 'Registre peso e repetições na sessão de treino.'
     },
-    { title: 'Loopy agora', big: streak ? `${fmtNum(streak)} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Nova sequência começa hoje', sub: ['Estágio inicial', 'Antena maior', 'Antena brilhante', 'Coroa de folhas'][mascotStage(streak)], mascot: true }
+    { title: 'Loopy agora', big: streak ? `${fmtNum(streak)} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Nova sequência começa hoje', sub: ['Nível 1 · começando', 'Nível 2 · 7+ dias', 'Nível 3 · 30+ dias', 'Nível 4 · 100+ dias'][mascotStage(streak)], mascot: true }
   ];
   const card = cards[Math.min(i, cards.length - 1)];
 
@@ -95,7 +95,7 @@ export default function WrappedPage() {
 
       <div ref={cardRef} className={styles.card} aria-live="polite">
         <span className={styles.kicker}>{card.title}</span>
-        {card.mascot && <Mascot state="celebrate" stage={mascotStage(streak)} size={120} animate={animate} label="" />}
+        {card.mascot && <Mascot state="conquista" size={120} animate={animate} decorative priority />}
         <span className={styles.big}>{card.big}</span>
         {card.sub && <span className={styles.sub}>{card.sub}</span>}
         <span className={styles.brand}>Loopy · {label}</span>

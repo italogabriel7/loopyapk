@@ -9,7 +9,8 @@ import { FormField, NumberInput } from '../../components/FormField';
 import { Sheet } from '../../components/Sheet';
 import { CalorieRing } from '../../components/ui/CalorieRing';
 import { MacroBars } from '../../components/ui/MacroBars';
-import { Mascot } from '../../components/mascot/Mascot';
+import { Mascot } from '../../components/brand/Mascot';
+import { moodToState } from '../../components/brand/mascotAssets';
 import { Celebration } from '../../components/ui/Celebration';
 import { WeekStrip } from '../../components/ui/WeekStrip';
 import type { Profile } from '../../db/types';
@@ -114,7 +115,7 @@ function Dashboard({ profile }: { profile: Profile }) {
         {mascot?.enabled && isToday && (
           <div className={styles.mascot}>
             {mascot.bubble && <span className={styles.bubble} role="status">{mascot.bubble}</span>}
-            <Mascot state={mascot.mood} stage={mascot.stage} size={64} animate={mascot.animate} />
+            <Mascot state={moodToState(mascot.mood)} size={64} animate={mascot.animate} />
           </div>
         )}
         <div className="row" style={{ gap: 20 }}>
@@ -201,7 +202,7 @@ function Dashboard({ profile }: { profile: Profile }) {
         <Celebration
           title={`${fmtNum(milestone)} dias seguidos!`}
           detail="Sua sequência está crescendo."
-          icon={mascot?.enabled ? <Mascot state="celebrate" stage={mascot.stage} size={96} animate={mascot.animate} label="" /> : undefined}
+          icon={mascot?.enabled ? <Mascot state="conquista" size={96} animate={mascot.animate} decorative /> : undefined}
           onDone={() => setMilestone(null)}
         />
       )}

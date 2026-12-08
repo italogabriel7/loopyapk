@@ -3,3 +3,6 @@
 .dots { display: flex; gap: 6px; }
 .dots > span { width: 24px; height: 4px; border-radius: 2px; background: var(--surface-2); transition: background 200ms; }
 .dots > .dotOn { background: var(--accent-fill); }
+.page { background: var(--grad-hero); background-repeat: no-repeat; }
+.welcome { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 4px; text-align: center; }
+.tagline { margin: 0; max-width: 280px; font-size: 14px; color: var(--text-2); }

@@ -2,6 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { FormField, TextInput } from '../../components/FormField';
 import { supabase } from '../../lib/supabase';
+import { LoopyLogo } from '../../components/brand/LoopyLogo';
+import { MascotHero } from '../../components/brand/MascotProvisional';
+import { heroSize } from '../../components/brand/mascotAssets';
 import styles from './LoginPage.module.css';
 
 type Mode = 'entrar' | 'criar' | 'esqueci';
@@ -48,8 +51,10 @@ export default function LoginPage() {
 
   return (
     <main className={`screen screen--full ${styles.page}`}>
-      <div className={styles.logo} aria-hidden>L</div>
-      <h1 className="display">Loopy</h1>
+      <MascotHero size={heroSize()} />
+      <h1 className={styles.title}>
+        <LoopyLogo size="md" />
+      </h1>
       <p className="label" style={{ marginBottom: 24 }}>Sua rotina, no celular e no PC.</p>
 
       <form className="stack" onSubmit={submit} style={{ width: '100%' }}>

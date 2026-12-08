@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Mascot } from '../components/mascot/Mascot';
+import { Mascot } from '../components/brand/Mascot';
+import { moodToState } from '../components/brand/mascotAssets';
 import { db } from '../db/schema';
 import type { Meal, WaterEntry, Workout } from '../db/types';
 import { challengeProgress } from '../domain/challenge';
@@ -55,11 +56,22 @@ describe('mascote', () => {
   });
 
   it('desliga as animações quando pedido e tem nome acessível', () => {
-    const { container, rerender } = render(<Mascot state="happy" />);
+    const { container, rerender } = render(<Mascot state="feliz" />);
     expect(screen.getByRole('img', { name: 'Loopy feliz' })).toBeInTheDocument();
-    expect(container.querySelector('.mascot')?.className).toMatch(/happy/);
-    rerender(<Mascot state="happy" animate={false} />);
-    expect(container.querySelector('.mascot')?.className).not.toMatch(/happy/);
+    expect(container.querySelector('.mascot')?.className).toMatch(/animated/);
+    rerender(<Mascot state="feliz" animate={false} />);
+    expect(container.querySelector('.mascot')?.className).not.toMatch(/animated/);
+  });
+
+  it('sem arte final, cai no símbolo de infinito sem pedir arquivo', () => {
+    const { container } = render(<Mascot state="planejando" />);
+    expect(screen.getByRole('img', { name: 'Loopy planejando' })).toBeInTheDocument();
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('svg')).not.toBeNull();
+  });
+
+  it('converte o humor do dia no estado visual', () => {
+    expect(['happy', 'sleepy', 'celebrate', 'sad', 'idle'].map((m) => moodToState(m as never))).toEqual(['feliz', 'sonolento', 'conquista', 'hidratando', 'feliz']);
   });
 });
 
