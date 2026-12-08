@@ -5,6 +5,15 @@ import { DEFAULT_GLASSES, waterGoal } from '../domain/water';
 import { notifyLocalChange } from '../sync/changes';
 import { alive, nowISO, type Patch } from './base';
 
+/** Fuso do aparelho (IANA), com o de Fortaleza como reserva. */
+export const deviceTimezone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Fortaleza';
+  } catch {
+    return 'America/Fortaleza';
+  }
+};
+
 export type ProfileInput = Patch<Profile>;
 
 export const profileRepo = {
@@ -20,6 +29,7 @@ export const profileRepo = {
     const row: Profile = {
       ...(cur as Profile),
       settings: cur?.settings ?? { glassSizes: DEFAULT_GLASSES },
+      timezone: cur?.timezone ?? deviceTimezone(),
       ...data,
       id: 'me',
       createdAt: cur?.createdAt ?? t,

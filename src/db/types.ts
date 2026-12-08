@@ -49,6 +49,8 @@ export interface Profile extends SyncFields {
   kcalGoal: number;
   waterGoalMl: number;
   photo?: PhotoRef | null;
+  /** Fuso IANA usado pelas funções de IA (datas de compromissos, limite diário). */
+  timezone?: string | null;
   settings: ProfileSettings;
 }
 
@@ -83,6 +85,8 @@ export interface MealItem {
   protein: number;
   carb: number;
   fat: number;
+  /** Origem dos valores quando não vêm de um alimento local: 'taco' ou 'ai_estimate' (foto com IA). */
+  source?: 'taco' | 'ai_estimate' | null;
 }
 
 export interface Meal extends SyncFields {

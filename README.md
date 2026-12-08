@@ -13,6 +13,7 @@ App pessoal de rotina, em português e com tema escuro, que funciona sem interne
 - **Rotina:** timeline semanal com blocos e lembretes.
 - **Marmitas e compras:** receitas com nutrientes por porção e lista de compras gerada a partir delas.
 - **Progresso:** peso e medidas com gráfico.
+- **IA (precisa do Supabase):** foto do prato → alimentos e porções (TACO) para revisar antes de salvar; nota ou compromisso por voz; assistente que responde sobre seus dados; "o que eu como?" com o que falta no dia; resumo semanal no domingo.
 - **Configurações:** backup em JSON (com fotos), status do sync, notificações e "apagar tudo".
 
 Todo item pode ser criado, editado e excluído. A exclusão pode ser desfeita.
@@ -26,6 +27,7 @@ Todo item pode ser criado, editado e excluído. A exclusão pode ser desfeita.
 | Servidor | Supabase: Postgres com RLS, Auth, Storage, Realtime e Edge Function |
 | PWA | vite-plugin-pwa (injectManifest) e Workbox |
 | Push | Web Push, enviado pela Edge Function `send-reminders` que o pg_cron chama a cada minuto |
+| IA | Edge Functions com o SDK da Anthropic (Claude). A chave fica só em `supabase secrets`. |
 | Testes | Vitest, Testing Library e fake-indexeddb |
 
 ## Rodando localmente
@@ -45,6 +47,8 @@ Sem o `.env` preenchido, o app funciona em **modo só local**, sem login e sem s
 | `npm run lint` | ESLint |
 | `npm run icons` | Regera os ícones a partir de `public/icons/icon.svg` |
 | `npm run seed:sql` | Regera `supabase/seed.sql` a partir de `src/db/seedData.ts` |
+| `npm run seed:taco` | Gera `supabase/seed/taco.sql` a partir de `supabase/seed/taco.csv` |
+| `npm run check:secrets` | Depois do build: falha se alguma chave secreta entrou em `dist/` |
 
 ### Variáveis de ambiente (`.env`)
 
@@ -66,8 +70,9 @@ As migrations ficam em `supabase/migrations/`:
 | `0004_cron.sql` | Agendamento dos lembretes |
 | `0005_realtime.sql` | Atualização em tempo real entre aparelhos |
 | `0006_fase2.sql` | Favoritos de alimentos e ficha usada em cada treino |
+| `0007_ia.sql` | Fuso no perfil, limite diário de IA, tabela TACO, resumos semanais e o cron de domingo |
 
-O passo a passo completo, incluindo o push, está em [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+O passo a passo completo, incluindo o push e a IA, está em [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
 
 ## Deploy e celular
 

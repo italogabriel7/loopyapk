@@ -11,6 +11,7 @@ import { occursOn } from '../../domain/recurrence';
 import { eventRepo, type Occurrence } from '../../repos/eventRepo';
 import { cancelEvent, scheduleEvent } from '../../services/notifications';
 import { MonthCalendar } from './MonthCalendar';
+import { VoiceNoteButton } from '../voice/VoiceNote';
 
 type Tab = 'lista' | 'mes';
 
@@ -48,6 +49,7 @@ export default function AgendaPage() {
     <div className="screen stack">
       <header className="page-header">
         <h1 className="display">Agenda</h1>
+        <VoiceNoteButton />
       </header>
       <SegmentedControl options={[{ value: 'lista', label: 'Lista' }, { value: 'mes', label: 'Mês' }]} value={tab} onChange={setTab} />
 

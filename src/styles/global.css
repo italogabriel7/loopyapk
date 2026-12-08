@@ -124,3 +124,9 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; resize: ver
 .bar { height: var(--bar-h); border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .bar > span { display: block; height: 100%; border-radius: 3px; transition: width 300ms; }
 .form-stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* texto vindo da IA (componente Markdown) */
+.md { display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; }
+.md p, .md ul, .md ol, .md h3 { margin: 0; }
+.md ul, .md ol { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.md h3 { font-size: 15px; font-weight: 700; margin-top: 4px; }

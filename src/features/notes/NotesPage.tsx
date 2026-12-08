@@ -9,6 +9,7 @@ import type { Note } from '../../db/types';
 import { noteRepo } from '../../repos/noteRepo';
 import { noteBg } from './noteColors';
 import styles from './NotesPage.module.css';
+import { VoiceNoteButton } from '../voice/VoiceNote';
 
 export default function NotesPage() {
   const navigate = useNavigate();
@@ -19,6 +20,7 @@ export default function NotesPage() {
     <div className="screen stack">
       <header className="page-header">
         <h1 className="display">Notas</h1>
+        <VoiceNoteButton />
       </header>
       <div style={{ position: 'relative' }}>
         <Search size={18} style={{ position: 'absolute', left: 14, top: 15, color: 'var(--text-2)' }} aria-hidden />

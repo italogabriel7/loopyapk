@@ -35,6 +35,8 @@ export const routes: RouteObject[] = [
           },
           // Telas cheias (sem BottomNav)
           { path: '/comida/adicionar', ...page(() => import('./features/food/FoodSearchPage')) },
+          { path: '/comida/foto', ...page(() => import('./features/food/PhotoReviewPage')) },
+          { path: '/assistente', ...page(() => import('./features/assistant/AssistantPage')) },
           { path: '/treino/sessao/:id', ...page(() => import('./features/workout/WorkoutSession')) },
           { path: '/treino/exercicio/:id', ...page(() => import('./features/workout/ExerciseHistory')) },
           { path: '/treino/fichas/:id', ...page(() => import('./features/workout/TemplatesPage')) },

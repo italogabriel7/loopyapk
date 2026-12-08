@@ -38,7 +38,7 @@ export const foodRepo = {
     const meals = (await db.meals.toArray()).filter(alive).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     const ids: string[] = [];
     for (const m of meals) {
-      for (const it of m.items) if (!ids.includes(it.foodId)) ids.push(it.foodId);
+      for (const it of m.items) if (it.foodId && !ids.includes(it.foodId)) ids.push(it.foodId);
       if (ids.length >= max) break;
     }
     return ids.slice(0, max);
@@ -78,6 +78,36 @@ export const foodRepo = {
   async lastGrams(food: Food): Promise<number> {
     const r = (await this.recents(200)).find((x) => x.food.id === food.id);
     return r?.grams ?? food.portionGrams ?? 100;
+  },
+
+  /**
+   * Alimentos para o "o que eu como agora?": os mais registrados (com a porção usual),
+   * depois favoritos, completando com a base até `max`.
+   */
+  async forSuggestion(max = 30): Promise<{ food: Food; grams: number }[]> {
+    const foods = await this.map();
+    const count = new Map<string, number>();
+    const grams = new Map<string, number>();
+    const meals = (await db.meals.toArray()).filter(alive).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    for (const m of meals) {
+      for (const it of m.items) {
+        if (!it.foodId) continue;
+        count.set(it.foodId, (count.get(it.foodId) ?? 0) + 1);
+        grams.set(it.foodId, it.grams);
+      }
+    }
+    const favs = (await db.favorites.toArray()).filter(alive).map((f) => f.foodId);
+    const ids = [...[...count].sort((a, b) => b[1] - a[1]).map(([id]) => id), ...favs, ...[...foods.keys()]];
+    const out: { food: Food; grams: number }[] = [];
+    const seen = new Set<string>();
+    for (const id of ids) {
+      const food = foods.get(id);
+      if (seen.has(id) || !alive(food)) continue;
+      seen.add(id);
+      out.push({ food, grams: grams.get(id) ?? food.portionGrams ?? 100 });
+      if (out.length >= max) break;
+    }
+    return out;
   }
 };
 

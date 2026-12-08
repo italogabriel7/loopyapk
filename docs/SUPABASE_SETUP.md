@@ -168,3 +168,52 @@ A function está com `verify_jwt = false` (em `supabase/config.toml`) porque que
 4. O service worker mostra a notificação.
    - **Concluir** marca o compromisso como feito.
    - **Adiar 10 min** cria um novo lembrete.
+
+## 8. IA (foto do prato, voz, assistente, sugestões e resumo semanal)
+
+Tudo roda em Edge Functions. O app só manda o JWT do usuário; **nenhuma chave de IA vai para o front**.
+
+### 8.1 Migração
+
+Rode `supabase/migrations/0007_ia.sql` (SQL Editor ou `npx supabase@latest db push`). Ela cria:
+
+- `profiles.timezone` (o app preenche com o fuso do aparelho);
+- `ai_usage`: contador diário por usuário. O usuário só **lê** a própria linha; quem incrementa é a função `ai_usage_take`, chamada pelas Edge Functions com a service role. Assim ninguém zera o próprio limite;
+- `taco_foods` e a busca `taco_search` (sem acento, por similaridade);
+- `weekly_summaries` (RLS do dono) e o cron `weekly-summary`, domingo 19:00 de Fortaleza (`0 22 * * 0` em UTC). Usa os mesmos segredos do Vault do passo 7.3 (`project_url` e `cron_secret`).
+
+### 8.2 Tabela TACO
+
+1. Coloque o CSV da TACO em `supabase/seed/taco.csv`. O script aceita `;` ou `,`, decimais com vírgula e `Tr`/`NA` (viram 0). Precisa das colunas de nome, energia (kcal), proteína, carboidrato e lipídeos.
+2. `npm run seed:taco` gera `supabase/seed/taco.sql`.
+3. Rode esse SQL no SQL Editor (pode rodar de novo: ele atualiza as linhas).
+
+Sem a TACO a foto continua funcionando, mas todos os itens saem como "Valores estimados pela IA".
+
+### 8.3 Secrets e deploy
+
+```bash
+npx supabase@latest secrets set ANTHROPIC_API_KEY=sk-ant-...      # obrigatório
+npx supabase@latest secrets set AI_MODEL=claude-opus-5-5           # opcional (padrão)
+npx supabase@latest secrets set AI_DAILY_LIMIT=30                  # opcional (padrão 30 por usuário/dia)
+# voz: qualquer serviço compatível com POST /audio/transcriptions (formato OpenAI)
+npx supabase@latest secrets set TRANSCRIBE_URL=https://.../v1/audio/transcriptions TRANSCRIBE_API_KEY=... TRANSCRIBE_MODEL=whisper-1
+
+npx supabase@latest functions deploy analyze-food-photo voice-note ask-data suggest-food weekly-summary
+```
+
+- Sem `TRANSCRIBE_*`, a gravação de voz responde "transcrição não configurada", mas o campo "Ou digite aqui" funciona.
+- `weekly-summary` usa `verify_jwt = false` (é chamada pelo cron) e exige `Authorization: Bearer <CRON_SECRET>`. O push do resumo usa as mesmas chaves VAPID do passo 7.
+- As chamadas ao Claude usam *structured outputs* (JSON validado de novo com zod, 1 nova tentativa) e o *fallback* do servidor (`fallbacks: 'default'`): se o modelo recusar, a API tenta o modelo reserva recomendado.
+
+### 8.4 Limite diário
+
+Cada chamada de IA conta 1 em `ai_usage` (no dia do fuso do usuário). Passou de `AI_DAILY_LIMIT`, a função responde **429** e o app mostra "Você usou as N análises de IA de hoje. Amanhã tem mais." O resumo semanal não conta.
+
+### 8.5 Conferir
+
+- `npm run build && npm run check:secrets` deve terminar com "OK: nenhum segredo".
+- **Comida → Adicionar → câmera**: tire a foto e, em poucos segundos, aparece a lista para revisar.
+- **Agenda → microfone**: diga "Dentista quinta às 15h". Aparece o card "Criar compromisso?" com quinta, 15:00.
+- **Início → … → Assistente**: "quanta proteína comi ontem?" deve bater com o total do dia na tela Comida.
+- Para testar o 429: `secrets set AI_DAILY_LIMIT=1`, use a IA duas vezes e volte o valor.

@@ -24,6 +24,7 @@ export const supabase = createClient(
 export const REMOTE_TABLES = [
   'profiles',
   'foods',
+  'food_favorites',
   'exercises',
   'meals',
   'water_entries',

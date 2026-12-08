@@ -38,3 +38,6 @@ enabled = true
 # A function é chamada pelo pg_cron com um segredo próprio (etapa 10), não com JWT de usuário.
 [functions.send-reminders]
 verify_jwt = false
+
+[functions.weekly-summary]
+verify_jwt = false

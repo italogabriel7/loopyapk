@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  BarChart3, CalendarClock, ChefHat, ChevronRight, Dumbbell, MoreHorizontal, RefreshCw, Settings, User, type LucideIcon
+  BarChart3, CalendarClock, ChefHat, ChevronRight, Dumbbell, MoreHorizontal, RefreshCw, Settings, Sparkles, User, type LucideIcon
 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
 import { FormField, NumberInput } from '../../components/FormField';
@@ -27,6 +27,7 @@ import { engine } from '../../sync';
 import { useSyncStatus } from '../../sync/useSyncStatus';
 import { fmtHour } from '../agenda/AgendaPage';
 import { WaterCard } from '../water/WaterCard';
+import { SuggestSheet } from './SuggestSheet';
 import styles from './HomePage.module.css';
 
 const HOME_SOURCES = ['meals', 'water', 'workouts'] as const;
@@ -44,6 +45,7 @@ function Dashboard({ profile }: { profile: Profile }) {
   const [day, date, setDay] = useDay();
   const [menu, setMenu] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
   const isToday = day === today();
   const dayParam = isToday ? '' : `?dia=${day}`;
 
@@ -77,6 +79,8 @@ function Dashboard({ profile }: { profile: Profile }) {
   const minutes = workouts.reduce((s, w) => s + workoutTotals(w).minutes, 0);
   const goals = macroGoals(profile.kcalGoal);
   const planned = plannedTemplate(profile, date.getDay(), templates);
+  const remaining = profile.kcalGoal - food.kcal + burned;
+  const missing = { kcal: remaining, protein: goals.protein - food.protein, carb: goals.carb - food.carb, fat: goals.fat - food.fat };
 
   return (
     <div className="screen stack">
@@ -104,6 +108,11 @@ function Dashboard({ profile }: { profile: Profile }) {
           </dl>
         </div>
         <MacroBars variant="bars" protein={food.protein} carbs={food.carb} fat={food.fat} goals={{ protein: goals.protein, carbs: goals.carb, fat: goals.fat }} />
+        {isToday && remaining >= 300 && (
+          <button className="btn-ghost" onClick={() => setSuggestOpen(true)}>
+            <Sparkles size={18} aria-hidden /> O que eu como? Faltam {fmtNum(remaining)} kcal
+          </button>
+        )}
       </section>
 
       <WaterCard day={day} goal={profile.waterGoalMl} />
@@ -162,12 +171,14 @@ function Dashboard({ profile }: { profile: Profile }) {
       )}
 
       <MoreSheet open={menu} onClose={() => setMenu(false)} />
+      <SuggestSheet open={suggestOpen} onClose={() => setSuggestOpen(false)} day={day} missing={missing} />
       <StepsSheet open={stepsOpen} onClose={() => setStepsOpen(false)} day={day} current={steps ?? null} />
     </div>
   );
 }
 
 const MENU: { to: string; label: string; icon: LucideIcon }[] = [
+  { to: '/assistente', label: 'Assistente', icon: Sparkles },
   { to: '/rotina', label: 'Rotina semanal', icon: CalendarClock },
   { to: '/marmitas', label: 'Marmitas e compras', icon: ChefHat },
   { to: '/progresso', label: 'Progresso', icon: BarChart3 },

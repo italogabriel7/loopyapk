@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowLeft, Loader2, Plus, ScanBarcode, Search, Star } from 'lucide-react';
+import { ArrowLeft, Camera, Loader2, Plus, ScanBarcode, Search, Star } from 'lucide-react';
 import { useToast } from '../../components/Toast';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useUndoToast } from '../../components/ui/UndoToast';
@@ -15,6 +15,7 @@ import { lookup, type FoodDraft } from '../../services/barcode';
 import { BarcodeScanner } from './BarcodeScanner';
 import { CustomFoodSheet } from './CustomFoodSheet';
 import { toMealItem } from './MealSheet';
+import { PhotoCapture } from './PhotoCapture';
 import { PortionSheet } from './PortionSheet';
 import styles from './FoodSearchPage.module.css';
 
@@ -88,6 +89,17 @@ export default function FoodSearchPage() {
           <ArrowLeft size={24} aria-hidden />
         </button>
         <h1 className={`${styles.title} ellipsis`}>{label}</h1>
+        <PhotoCapture
+          className="icon-btn"
+          ariaLabel="Registrar por foto"
+          onPhoto={(p) => {
+            const q = new URLSearchParams(params);
+            q.set('refeicao', mealType);
+            navigate(`/comida/foto?${q}`, { state: p });
+          }}
+        >
+          <Camera size={22} aria-hidden />
+        </PhotoCapture>
         {added > 0 && (
           <button className="link-btn" onClick={() => navigate(-1)}>
             Concluir
