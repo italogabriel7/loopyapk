@@ -8,5 +8,5 @@
 @media (prefers-reduced-motion: reduce) { .check { transition: none; } }
 .name { display: block; font-size: 15px; font-weight: 600; }
 .gridScroll { overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
-.gridScroll svg { display: block; }
+.gridScroll svg { display: block; max-width: none; }
 .swatch { width: 44px; height: 44px; border-radius: 50%; outline-offset: 2px; }

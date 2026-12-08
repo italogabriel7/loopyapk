@@ -26,7 +26,7 @@ export function WaterCard({ day, goal, bonus }: { day: string; goal: number; bon
     <section className="card stack" style={{ gap: 12 }} aria-label="Água">
       <button
         className="row-between"
-        style={{ minHeight: 32, color: 'var(--text)', textAlign: 'left' }}
+        style={{ minHeight: 44, color: 'var(--text)', textAlign: 'left' }}
         onClick={() => setOpen(true)}
         aria-label={`Água: ${fmtNum(total)} de ${fmtNum(goal)} ml. Abrir histórico`}
       >

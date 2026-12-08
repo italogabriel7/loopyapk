@@ -6,7 +6,7 @@
   background: var(--surface);
 }
 .tab {
-  height: 40px;
+  height: 44px;
   border-radius: 10px;
   color: var(--text-muted);
   font-size: 14px;
