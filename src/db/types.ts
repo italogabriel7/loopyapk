@@ -35,6 +35,12 @@ export interface ProfileSettings {
    * Ausente ou null = descanso. Fica no jsonb `profiles.settings`, então sincroniza sem migração.
    */
   weeklyPlan?: Record<string, string | null>;
+  /** Lembrete de água a cada N horas (08:00–22:00); null/ausente = desligado. */
+  waterReminderHours?: number | null;
+  /** Lembrete do treino do dia (HH:mm); null/ausente = desligado. */
+  workoutReminderTime?: HHmm | null;
+  /** Agendas .ics assinadas (URLs https/webcal). */
+  icsUrls?: string[];
 }
 
 export interface Profile extends SyncFields {
@@ -51,6 +57,12 @@ export interface Profile extends SyncFields {
   photo?: PhotoRef | null;
   /** Fuso IANA usado pelas funções de IA (datas de compromissos, limite diário). */
   timezone?: string | null;
+  /** Localização aproximada (2 casas) para a meta de água pelo clima. Só com consentimento. */
+  lat?: number | null;
+  lon?: number | null;
+  /** Mascote e animações (padrão: ligados). */
+  mascotEnabled?: boolean | null;
+  animationsEnabled?: boolean | null;
   settings: ProfileSettings;
 }
 
@@ -176,7 +188,13 @@ export interface AgendaEvent extends SyncFields {
   done: boolean;
   /** ids das linhas de reminders agendadas no servidor */
   pushIds: string[];
+  /** 'manual' | 'voice' | 'ics' (ausente = manual) */
+  source?: EventSource | null;
+  /** UID do VEVENT importado (+ data da ocorrência, se expandida): evita duplicar na reimportação. */
+  icsUid?: string | null;
 }
+
+export type EventSource = 'manual' | 'voice' | 'ics';
 
 export interface ChecklistItem {
   id: string;
@@ -243,6 +261,36 @@ export interface Measurement extends SyncFields {
   armCm?: number | null;
   thighCm?: number | null;
   bodyFatPct?: number | null;
+  photos: PhotoRef[];
+}
+
+/** Hábito personalizado ("Creatina", "Ler"). */
+export interface Habit extends SyncFields {
+  id: string;
+  name: string;
+  color: string;
+  archived: boolean;
+}
+
+/** Check de um hábito num dia (no máximo um por hábito/dia). */
+export interface HabitLog extends SyncFields {
+  id: string;
+  habitId: string;
+  date: ISODate;
+}
+
+/** Check-in matinal: energia e sono de 1 a 5. */
+export interface Checkin extends SyncFields {
+  id: string;
+  date: ISODate;
+  energy: number;
+  sleep: number;
+}
+
+/** Foto de progresso (bucket privado progress-photos). */
+export interface ProgressPhoto extends SyncFields {
+  id: string;
+  takenOn: ISODate;
   photos: PhotoRef[];
 }
 

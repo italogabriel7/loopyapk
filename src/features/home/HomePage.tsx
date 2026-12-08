@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  BarChart3, CalendarClock, ChefHat, ChevronRight, Dumbbell, MoreHorizontal, RefreshCw, Settings, Sparkles, User, type LucideIcon
+  BarChart3, CalendarClock, ChefHat, ChevronRight, Dumbbell, Flame, Gift, ListChecks, MoreHorizontal, RefreshCw, Settings, Smartphone, Sparkles, Trophy, User, type LucideIcon
 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
 import { FormField, NumberInput } from '../../components/FormField';
 import { Sheet } from '../../components/Sheet';
 import { CalorieRing } from '../../components/ui/CalorieRing';
 import { MacroBars } from '../../components/ui/MacroBars';
-import { useUndoToast } from '../../components/ui/UndoToast';
+import { Mascot } from '../../components/mascot/Mascot';
+import { Celebration } from '../../components/ui/Celebration';
 import { WeekStrip } from '../../components/ui/WeekStrip';
 import type { Profile } from '../../db/types';
 import { macroGoals, sumNutrients } from '../../domain/calories';
@@ -20,11 +21,18 @@ import { useDaysWithData } from '../../hooks/useDaysWithData';
 import { useProfile } from '../../hooks/useProfile';
 import { eventRepo } from '../../repos/eventRepo';
 import { mealRepo, mealTotals } from '../../repos/mealRepo';
-import { waterRepo } from '../../repos/waterRepo';
 import { templateRepo, workoutRepo, workoutTotals } from '../../repos/workoutRepo';
 import { health } from '../../services/health';
+import { db } from '../../db/schema';
 import { engine } from '../../sync';
 import { useSyncStatus } from '../../sync/useSyncStatus';
+import { settings } from '../../db/settings';
+import { heatBonus } from '../../domain/water';
+import { STREAK_MILESTONES } from '../../domain/streak';
+import { markCelebration } from '../../lib/mascot/celebrate';
+import { useMascotState } from '../../lib/mascot/useMascotState';
+import { useWaterBonus } from '../../services/weather';
+import { CheckinCard } from '../body/CheckinCard';
 import { fmtHour } from '../agenda/AgendaPage';
 import { WaterCard } from '../water/WaterCard';
 import { SuggestSheet } from './SuggestSheet';
@@ -40,29 +48,12 @@ export default function HomePage() {
 
 function Dashboard({ profile }: { profile: Profile }) {
   const navigate = useNavigate();
-  const undoToast = useUndoToast();
-  const [params, setParams] = useSearchParams();
   const [day, date, setDay] = useDay();
   const [menu, setMenu] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const isToday = day === today();
   const dayParam = isToday ? '' : `?dia=${day}`;
-
-  // atalho do manifest: /?agua=250 (uma vez por navegação, mesmo com o StrictMode rodando o efeito 2x)
-  const location = useLocation();
-  const handledKey = useRef<string | null>(null);
-  useEffect(() => {
-    const ml = Number(params.get('agua'));
-    if (!ml || handledKey.current === location.key) return;
-    handledKey.current = location.key;
-    setParams((p) => {
-      const n = new URLSearchParams(p);
-      n.delete('agua');
-      return n;
-    }, { replace: true });
-    void waterRepo.add(ml).then((e) => undoToast.show(`+${fmtNum(ml)} ml de água`, () => waterRepo.remove(e.id)));
-  }, [params, setParams, undoToast, location.key]);
 
   const marked = useDaysWithData(date, [...HOME_SOURCES]);
   const meals = useLiveQuery(() => mealRepo.byDate(day), [day]) ?? [];
@@ -82,6 +73,27 @@ function Dashboard({ profile }: { profile: Profile }) {
   const remaining = profile.kcalGoal - food.kcal + burned;
   const missing = { kcal: remaining, protein: goals.protein - food.protein, carb: goals.carb - food.carb, fat: goals.fat - food.fat };
 
+  // meta de água do dia (com o bônus do calor, se houver localização)
+  const weather = useWaterBonus(profile);
+  const bonus = weather ? heatBonus(weather.tmax) : null;
+  const waterGoalToday = profile.waterGoalMl + (isToday && bonus ? bonus.ml : 0);
+  const mascot = useMascotState(profile, waterGoalToday);
+  const checkedIn = useLiveQuery(async () => !!(await db.checkins.where('date').equals(today()).filter((c) => !c.deletedAt).first()), []);
+  const [milestone, setMilestone] = useState<number | null>(null);
+
+  // marco de sequência: comemora uma vez por dia
+  const streak = mascot?.streak ?? 0;
+  useEffect(() => {
+    if (!STREAK_MILESTONES.includes(streak)) return;
+    const k = `${today()}:${streak}`;
+    void settings.get<string | null>('streakCelebrated', null).then(async (seen) => {
+      if (seen === k) return;
+      await settings.set('streakCelebrated', k);
+      await markCelebration();
+      setMilestone(streak);
+    });
+  }, [streak]);
+
   return (
     <div className="screen stack">
       <header className={styles.header}>
@@ -99,6 +111,12 @@ function Dashboard({ profile }: { profile: Profile }) {
 
       {/* Calorias */}
       <section className="card stack" style={{ gap: 18 }} aria-label="Calorias">
+        {mascot?.enabled && isToday && (
+          <div className={styles.mascot}>
+            {mascot.bubble && <span className={styles.bubble} role="status">{mascot.bubble}</span>}
+            <Mascot state={mascot.mood} stage={mascot.stage} size={64} animate={mascot.animate} />
+          </div>
+        )}
         <div className="row" style={{ gap: 20 }}>
           <CalorieRing consumed={food.kcal} goal={profile.kcalGoal} burned={burned} />
           <dl className={styles.kv}>
@@ -115,7 +133,15 @@ function Dashboard({ profile }: { profile: Profile }) {
         )}
       </section>
 
-      <WaterCard day={day} goal={profile.waterGoalMl} />
+      {isToday && streak > 0 && (
+        <p className={styles.streak}>
+          <Flame size={18} color="var(--fat)" aria-hidden /> {streak === 1 ? '1 dia seguido' : `${fmtNum(streak)} dias seguidos`} com meta batida
+        </p>
+      )}
+
+      {isToday && checkedIn === false && <CheckinCard />}
+
+      <WaterCard day={day} goal={waterGoalToday} bonus={isToday ? bonus : null} />
 
       {/* Treino do dia */}
       <section className={`card ${styles.workout}`} aria-label={isToday ? 'Treino de hoje' : 'Treino do dia'}>
@@ -171,6 +197,14 @@ function Dashboard({ profile }: { profile: Profile }) {
       )}
 
       <MoreSheet open={menu} onClose={() => setMenu(false)} />
+      {milestone && (
+        <Celebration
+          title={`${fmtNum(milestone)} dias seguidos!`}
+          detail="Sua sequência está crescendo."
+          icon={mascot?.enabled ? <Mascot state="celebrate" stage={mascot.stage} size={96} animate={mascot.animate} label="" /> : undefined}
+          onDone={() => setMilestone(null)}
+        />
+      )}
       <SuggestSheet open={suggestOpen} onClose={() => setSuggestOpen(false)} day={day} missing={missing} />
       <StepsSheet open={stepsOpen} onClose={() => setStepsOpen(false)} day={day} current={steps ?? null} />
     </div>
@@ -179,6 +213,10 @@ function Dashboard({ profile }: { profile: Profile }) {
 
 const MENU: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/assistente', label: 'Assistente', icon: Sparkles },
+  { to: '/habitos', label: 'Hábitos', icon: ListChecks },
+  { to: '/desafios', label: 'Desafios', icon: Trophy },
+  { to: '/retrospectiva', label: 'Retrospectiva do mês', icon: Gift },
+  { to: '/atalhos', label: 'Atalhos', icon: Smartphone },
   { to: '/rotina', label: 'Rotina semanal', icon: CalendarClock },
   { to: '/marmitas', label: 'Marmitas e compras', icon: ChefHat },
   { to: '/progresso', label: 'Progresso', icon: BarChart3 },

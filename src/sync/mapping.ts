@@ -14,7 +14,11 @@ export const STORE_TO_REMOTE: Record<SyncStore, string> = {
   routine: 'routine_blocks',
   recipes: 'recipes',
   shopping: 'shopping_items',
-  measurements: 'measurements'
+  measurements: 'measurements',
+  habits: 'habits',
+  habitLogs: 'habit_logs',
+  checkins: 'checkins',
+  progressPhotos: 'progress_photos'
 };
 
 export type RemoteRow = Record<string, unknown>;

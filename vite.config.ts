@@ -37,7 +37,7 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: '+ Refeição', short_name: 'Refeição', url: '/comida?novo=1', icons: [{ src: '/icons/shortcut-meal.png', sizes: '96x96', type: 'image/png' }] },
-          { name: '+ Água', short_name: 'Água', url: '/?agua=250', icons: [{ src: '/icons/shortcut-water.png', sizes: '96x96', type: 'image/png' }] },
+          { name: '+ Água', short_name: 'Água', url: '/?add=agua250', icons: [{ src: '/icons/shortcut-water.png', sizes: '96x96', type: 'image/png' }] },
           { name: '+ Treino', short_name: 'Treino', url: '/treino?novo=1', icons: [{ src: '/icons/shortcut-workout.png', sizes: '96x96', type: 'image/png' }] },
           { name: '+ Compromisso', short_name: 'Compromisso', url: '/agenda/novo', icons: [{ src: '/icons/shortcut-event.png', sizes: '96x96', type: 'image/png' }] }
         ]

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { ConfirmProvider } from './components/ConfirmDialog';
 import { InstallBanner } from './components/InstallBanner';
+import { QuickActions } from './components/QuickActions';
 import { ToastProvider } from './components/Toast';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { AuthGate } from './features/auth/AuthGate';
@@ -35,6 +36,7 @@ export default function App() {
     <ToastProvider>
       <ConfirmProvider>
         <AuthGate>
+          <QuickActions />
           <Outlet />
           <InstallBanner />
         </AuthGate>

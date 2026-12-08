@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type {
-  AgendaEvent, CachedPhoto, Exercise, Food, FoodFavorite, Meal, Measurement, Note, OutboxOp, Profile,
-  Recipe, RoutineBlock, Setting, ShoppingItem, Template, WaterEntry, Workout
+  AgendaEvent, CachedPhoto, Checkin, Exercise, Food, FoodFavorite, Habit, HabitLog, Meal, Measurement, Note, OutboxOp,
+  Profile, ProgressPhoto, Recipe, RoutineBlock, Setting, ShoppingItem, Template, WaterEntry, Workout
 } from './types';
 import { seedInto } from './seed';
 
@@ -20,6 +20,10 @@ export class LoopyDB extends Dexie {
   recipes!: Table<Recipe, string>;
   shopping!: Table<ShoppingItem, string>;
   measurements!: Table<Measurement, string>;
+  habits!: Table<Habit, string>;
+  habitLogs!: Table<HabitLog, string>;
+  checkins!: Table<Checkin, string>;
+  progressPhotos!: Table<ProgressPhoto, string>;
   settings!: Table<Setting, string>;
   photoCache!: Table<CachedPhoto, string>;
   outbox!: Table<OutboxOp, number>;
@@ -47,6 +51,14 @@ export class LoopyDB extends Dexie {
     });
     // Fase 2: favoritos de alimentos
     this.version(2).stores({ favorites: 'id, foodId, dirty' });
+    // Fase 4: hábitos, check-in matinal, fotos de progresso; eventos importados (.ics) por icsUid
+    this.version(3).stores({
+      habits: 'id, dirty',
+      habitLogs: 'id, habitId, date, [habitId+date], dirty',
+      checkins: 'id, date, dirty',
+      progressPhotos: 'id, takenOn, dirty',
+      events: 'id, start, icsUid, dirty'
+    });
     this.on('populate', (tx) => seedInto(tx));
   }
 }
@@ -56,6 +68,6 @@ export const db = new LoopyDB();
 /** Stores sincronizadas com o Supabase (na ordem do push/pull). */
 export const SYNC_STORES = [
   'profile', 'foods', 'favorites', 'exercises', 'meals', 'water', 'workouts', 'templates',
-  'events', 'notes', 'routine', 'recipes', 'shopping', 'measurements'
+  'events', 'notes', 'routine', 'recipes', 'shopping', 'measurements', 'habits', 'habitLogs', 'checkins', 'progressPhotos'
 ] as const;
 export type SyncStore = (typeof SYNC_STORES)[number];

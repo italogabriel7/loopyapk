@@ -5,6 +5,7 @@ import { db } from '../../db/schema';
 import { settings } from '../../db/settings';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { swSet, type SwAuth } from '../../lib/swStore';
+import { startIcsScheduler } from '../../services/icsSync';
 import { armLocalTimers, refreshRecurringReminders } from '../../services/notifications';
 import { engine, startSync } from '../../sync';
 import { startRealtime, stopRealtime } from '../../sync/realtime';
@@ -44,6 +45,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       startSync();
       armLocalTimers();
       void refreshRecurringReminders().catch(() => undefined);
+      startIcsScheduler();
     };
 
     if (!isSupabaseConfigured) {

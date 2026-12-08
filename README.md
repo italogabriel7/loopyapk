@@ -14,6 +14,10 @@ App pessoal de rotina, em português e com tema escuro, que funciona sem interne
 - **Marmitas e compras:** receitas com nutrientes por porção e lista de compras gerada a partir delas.
 - **Progresso:** peso e medidas com gráfico.
 - **IA (precisa do Supabase):** foto do prato → alimentos e porções (TACO) para revisar antes de salvar; nota ou compromisso por voz; assistente que responde sobre seus dados; "o que eu como?" com o que falta no dia; resumo semanal no domingo.
+- **Engajamento:** mascote Loopy (muda com o dia e evolui com a sequência), hábitos com grade anual e pomodoro, sequência de dias com meta batida, desafios com amigos (convite por link, progresso ao vivo) e retrospectiva do mês para compartilhar.
+- **Corpo:** média de 7 dias do peso, check-in matinal (energia e sono) e fotos de progresso num bucket privado, comparadas por mês.
+- **Atalhos:** `/?add=agua250`, `/?add=agua500`, `/?start=treino`, `/?open=foto` (Siri, tela de bloqueio). A página **Atalhos** tem os links prontos.
+- **Extras:** meta de água sobe em dia quente (Open-Meteo, com consentimento de localização), importar/assinar agenda `.ics`, lembretes de água e do treino do dia.
 - **Configurações:** backup em JSON (com fotos), status do sync, notificações e "apagar tudo".
 
 Todo item pode ser criado, editado e excluído. A exclusão pode ser desfeita.
@@ -71,6 +75,7 @@ As migrations ficam em `supabase/migrations/`:
 | `0005_realtime.sql` | Atualização em tempo real entre aparelhos |
 | `0006_fase2.sql` | Favoritos de alimentos e ficha usada em cada treino |
 | `0007_ia.sql` | Fuso no perfil, limite diário de IA, tabela TACO, resumos semanais e o cron de domingo |
+| `0008_fase4.sql` | Hábitos, check-in, fotos de progresso (bucket privado), desafios, localização e preferências do mascote no perfil, origem dos eventos (.ics) |
 
 O passo a passo completo, incluindo o push e a IA, está em [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
 

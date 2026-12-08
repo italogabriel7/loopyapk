@@ -10,7 +10,10 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { usePhotoURL } from '../../components/usePhotoURL';
 import type { Measurement, PhotoRef } from '../../db/types';
 import { fmtNum, fmtShort, parseDay, shiftDay, today } from '../../domain/dates';
+import { movingAverage } from '../../domain/weight';
 import { MEASURE_FIELDS, progressRepo } from '../../repos/progressRepo';
+import { BodyInsights } from './BodyInsights';
+import { ProgressPhotos } from './ProgressPhotos';
 import { MeasurementSheet } from './MeasurementSheet';
 
 type Range = '30' | '90' | '365';
@@ -23,7 +26,11 @@ export default function ProgressPage() {
   const [viewer, setViewer] = useState<number | null>(null);
 
   const since = shiftDay(today(), -Number(range));
-  const weights = (list ?? []).filter((m) => m.weightKg != null && m.date >= since).map((m) => ({ date: m.date, value: m.weightKg! }));
+  const allWeights = (list ?? []).filter((m) => m.weightKg != null).map((m) => ({ date: m.date, value: m.weightKg! }));
+  // média móvel calculada com o histórico todo (o começo do período já tem a janela cheia)
+  const avg7 = movingAverage(allWeights).filter((p) => p.date >= since);
+  const weights = allWeights.filter((p) => p.date >= since);
+  const lastAvg = avg7[avg7.length - 1];
   const photos: PhotoRef[] = [...(list ?? [])].reverse().flatMap((m) => m.photos);
 
   return (
@@ -42,10 +49,18 @@ export default function ProgressPage() {
           <section className="card stack">
             <div className="row-between">
               <h2 className="title-md">Peso</h2>
-              {weights.length > 0 && <span className="title-md num">{fmtNum(weights[weights.length - 1].value, 1)} kg</span>}
+              {lastAvg && (
+                <span style={{ textAlign: 'right' }}>
+                  <span className="title-md num" style={{ display: 'block' }}>{fmtNum(lastAvg.value, 1)} kg</span>
+                  <span className="label">média de 7 dias</span>
+                </span>
+              )}
             </div>
+            {weights.length > 0 && (
+              <span className="label">Última pesagem: {fmtNum(weights[weights.length - 1].value, 1)} kg em {fmtShort(parseDay(weights[weights.length - 1].date))}. O peso do dia oscila; acompanhe a média.</span>
+            )}
             <SegmentedControl options={[{ value: '30', label: '30 dias' }, { value: '90', label: '90 dias' }, { value: '365', label: '1 ano' }]} value={range} onChange={setRange} />
-            {weights.length > 0 ? <LineChart points={weights} unit="kg" /> : <p className="body muted">Sem pesagens neste período.</p>}
+            {weights.length > 0 ? <LineChart points={weights} trend={avg7} trendLabel="média de 7 dias" unit="kg" /> : <p className="body muted">Sem pesagens neste período.</p>}
           </section>
 
           <div className="grid-2">
@@ -68,9 +83,11 @@ export default function ProgressPage() {
             })}
           </div>
 
+          <BodyInsights />
+
           {photos.length > 0 && (
             <section className="stack" style={{ gap: 8 }}>
-              <h2 className="title-md">Fotos</h2>
+              <h2 className="title-md">Fotos das medições</h2>
               <div className="grid-3">
                 {photos.map((p, i) => (
                   <GalleryThumb key={p.path} path={p.path} onOpen={() => setViewer(i)} />
@@ -95,6 +112,8 @@ export default function ProgressPage() {
           </section>
         </>
       )}
+
+      <ProgressPhotos />
 
       <Fab label="Nova medição" onClick={() => setSheet({})} />
       <MeasurementSheet open={!!sheet} onClose={() => setSheet(null)} measurement={sheet?.m} />

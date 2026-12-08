@@ -1,0 +1,8 @@
+.row { display: flex; align-items: center; gap: 8px; }
+.label { display: inline-flex; align-items: center; gap: 6px; width: 84px; font-size: 14px; color: var(--text-muted); }
+.scale { flex: 1; display: flex; gap: 6px; }
+.dot {
+  flex: 1; min-width: 44px; height: 44px; border-radius: var(--radius-control);
+  background: var(--surface-2); color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.dot[aria-checked='true'] { background: var(--accent); color: var(--accent-ink); }

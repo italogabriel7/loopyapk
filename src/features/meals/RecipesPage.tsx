@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { startOfWeek } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, ChefHat, ListChecks, ShoppingCart } from 'lucide-react';
@@ -9,7 +10,8 @@ import { Sheet } from '../../components/Sheet';
 import { useToast } from '../../components/Toast';
 import { usePhotoURL } from '../../components/usePhotoURL';
 import type { Recipe } from '../../db/types';
-import { fmtNum } from '../../domain/dates';
+import { fmtNum, toDay } from '../../domain/dates';
+import { settings } from '../../db/settings';
 import { foodRepo } from '../../repos/foodRepo';
 import { recipeNutrition, recipeRepo } from '../../repos/recipeRepo';
 import { shoppingRepo } from '../../repos/shoppingRepo';
@@ -21,12 +23,21 @@ export default function RecipesPage() {
   const foods = useLiveQuery(() => foodRepo.map(), []);
   const [gen, setGen] = useState(false);
   const [qty, setQty] = useState<Record<string, number | null>>({});
+  // plano de marmitas da semana (seg–dom): fica salvo para reabrir e ajustar
+  const planKey = `mealPrepPlan:${toDay(startOfWeek(new Date(), { weekStartsOn: 1 }))}`;
+  useEffect(() => {
+    if (gen) void settings.get<Record<string, number | null>>(planKey, {}).then(setQty);
+  }, [gen, planKey]);
+  const changeQty = (id: string, v: number | null) => {
+    const next = { ...qty, [id]: v };
+    setQty(next);
+    void settings.set(planKey, next);
+  };
 
   const generate = async () => {
     const selections = (recipes ?? []).filter((r) => (qty[r.id] ?? 0) > 0).map((r) => ({ recipe: r, marmitas: qty[r.id]! }));
     const n = await shoppingRepo.addFromRecipes(selections);
     setGen(false);
-    setQty({});
     toast.show(`${n} ingrediente(s) na lista de compras`);
     navigate('/compras');
   };
@@ -61,7 +72,7 @@ export default function RecipesPage() {
       <Sheet
         open={gen}
         onClose={() => setGen(false)}
-        title="Quantas marmitas de cada?"
+        title="Marmitas da semana"
         tall
         footer={
           <button className="btn-primary" disabled={!Object.values(qty).some((v) => (v ?? 0) > 0)} onClick={generate}>
@@ -77,7 +88,7 @@ export default function RecipesPage() {
                 <div className="label">Receita rende {fmtNum(r.servings, 1)} porção(ões)</div>
               </div>
               <div style={{ width: 90 }}>
-                <NumberInput integer aria-label={`Marmitas de ${r.name}`} placeholder="0" value={qty[r.id] ?? null} onChange={(v) => setQty({ ...qty, [r.id]: v })} />
+                <NumberInput integer aria-label={`Marmitas de ${r.name}`} placeholder="0" value={qty[r.id] ?? null} onChange={(v) => changeQty(r.id, v)} />
               </div>
             </div>
           ))}

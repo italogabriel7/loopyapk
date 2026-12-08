@@ -217,3 +217,40 @@ Cada chamada de IA conta 1 em `ai_usage` (no dia do fuso do usuário). Passou de
 - **Agenda → microfone**: diga "Dentista quinta às 15h". Aparece o card "Criar compromisso?" com quinta, 15:00.
 - **Início → … → Assistente**: "quanta proteína comi ontem?" deve bater com o total do dia na tela Comida.
 - Para testar o 429: `secrets set AI_DAILY_LIMIT=1`, use a IA duas vezes e volte o valor.
+
+## 9. Fase 4 (hábitos, corpo, desafios, clima, agenda .ics)
+
+### 9.1 Migração e deploy
+
+Rode `supabase/migrations/0008_fase4.sql` e publique as duas funções novas:
+
+```bash
+npx supabase@latest functions deploy water-goal ics-sync
+```
+
+Nenhuma precisa de secret novo. A Open-Meteo é gratuita e não usa chave.
+
+### 9.2 O que a migração cria
+
+- **Tabelas sincronizadas** (soft delete + `synced_at`, RLS do dono, Realtime): `habits`, `habit_logs`, `checkins`, `progress_photos`.
+- **Sem duplicar o que já existia:** o peso continua em `measurements.weight_kg` (não existe `body_weight`) e a água em `water_entries`.
+- **`profiles`:** `lat`, `lon` (2 casas, ~1 km, só depois do consentimento), `mascot_enabled`, `animations_enabled`.
+- **`events`:** `source` (`manual`/`voice`/`ics`) e `ics_uid`, para reimportar sem duplicar.
+- **Bucket privado `progress-photos`:** política só do dono, pasta `{user_id}/progress_photos/...`. Não há URL pública. O app baixa com o JWT de quem é dono.
+- **Desafios** (`challenges`, `challenge_members`), que ficam fora do sync offline porque são compartilhados:
+  - o membro só vê os desafios em que participa;
+  - entrar em um desafio alheio só é possível pelo convite (`join_challenge(código, nome)`);
+  - cada um só altera a própria linha de progresso, e só o dono altera ou apaga o desafio;
+  - os outros membros veem apenas o primeiro nome e o progresso.
+
+### 9.3 Como funcionam
+
+- **`water-goal`:** lê `lat`/`lon` do perfil, consulta a máxima do dia e devolve o bônus (≥ 32 °C: +500 ml; ≥ 35 °C: +750 ml). O app chama 1 vez por dia. Sem localização, a meta é fixa.
+- **`ics-sync`:** baixa uma agenda assinada (https/webcal, até 2 MB, sem redirecionar, bloqueando endereços internos) e devolve o texto. A leitura e a gravação dos eventos acontecem no aparelho, que chama a função a cada 6 h por link enquanto o app está aberto. Os eventos sobem pelo sync normal.
+- **Lembretes de água e do treino do dia:** usam a tabela `reminders` e a `send-reminders` que já existiam. Os ids fixos são `…a001` (água) e `…a002` (treino).
+
+### 9.4 Conferir
+
+- `npx supabase test db` roda `supabase/tests/rls_fase4.sql`: um segundo usuário não lê nem altera os dados do primeiro, e quem está fora do desafio não vê nada.
+- Abra `/?add=agua500`: registra 500 ml e mostra o "Desfazer".
+- Configurações → **Água pelo clima** → "Usar minha localização". Em dia quente, o card de água mostra "+500 ml (dia quente)".

@@ -37,6 +37,15 @@ export const routes: RouteObject[] = [
           { path: '/comida/adicionar', ...page(() => import('./features/food/FoodSearchPage')) },
           { path: '/comida/foto', ...page(() => import('./features/food/PhotoReviewPage')) },
           { path: '/assistente', ...page(() => import('./features/assistant/AssistantPage')) },
+          { path: '/habitos', ...page(() => import('./features/habits/HabitsPage')) },
+          { path: '/desafios', ...page(() => import('./features/challenges/ChallengesPage')) },
+          {
+            path: '/desafios/entrar/:code',
+            lazy: async () => ({ Component: (await import('./features/challenges/ChallengesPage')).JoinChallengePage })
+          },
+          { path: '/retrospectiva', ...page(() => import('./features/wrapped/WrappedPage')) },
+          { path: '/atalhos', ...page(() => import('./features/shortcuts/ShortcutsPage')) },
+          { path: '/instalar', ...page(() => import('./features/install/InstallGuide')) },
           { path: '/treino/sessao/:id', ...page(() => import('./features/workout/WorkoutSession')) },
           { path: '/treino/exercicio/:id', ...page(() => import('./features/workout/ExerciseHistory')) },
           { path: '/treino/fichas/:id', ...page(() => import('./features/workout/TemplatesPage')) },

@@ -87,7 +87,8 @@ function VoiceNoteSheet({ open, onClose }: { open: boolean; onClose: () => void 
       repeat: 'none',
       color: EVENT_COLORS[0],
       done: false,
-      pushIds: []
+      pushIds: [],
+      source: 'voice'
     });
     await scheduleEvent(saved);
     close();

@@ -29,3 +29,11 @@
 .next { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; color: var(--text); }
 .nextTime { flex: none; min-width: 48px; font-size: var(--fs-title); font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 .nextTitle { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; }
+
+/* mascote no canto (topo direito) do card de calorias */
+.mascot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -8px -4px -14px 0; min-height: 64px; }
+.bubble {
+  margin-top: 6px; padding: 6px 10px; border-radius: 14px 14px 4px 14px;
+  background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.streak { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; }

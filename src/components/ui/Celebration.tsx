@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Trophy } from 'lucide-react';
 import styles from './Celebration.module.css';
@@ -13,9 +13,9 @@ const PIECES = Array.from({ length: 28 }, (_, i) => ({
 
 /**
  * Comemoração de recorde: confete + cartão. Some sozinha em 2,8 s ou ao tocar.
- * O mascote "comemorando" (Fase 4) entra no lugar do troféu.
+ * `icon` troca o troféu (ex.: o mascote comemorando).
  */
-export function Celebration({ title, detail, onDone }: { title: string; detail?: string; onDone: () => void }) {
+export function Celebration({ title, detail, onDone, icon }: { title: string; detail?: string; onDone: () => void; icon?: ReactNode }) {
   useEffect(() => {
     const t = setTimeout(onDone, 2800);
     return () => clearTimeout(t);
@@ -29,9 +29,11 @@ export function Celebration({ title, detail, onDone }: { title: string; detail?:
         ))}
       </div>
       <div className={styles.card}>
-        <span className={styles.badge} aria-hidden>
-          <Trophy size={40} />
-        </span>
+        {icon ?? (
+          <span className={styles.badge} aria-hidden>
+            <Trophy size={40} />
+          </span>
+        )}
         <p className={styles.title}>{title}</p>
         {detail && <p className={styles.detail}>{detail}</p>}
       </div>

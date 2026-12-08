@@ -2,6 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ReminderRow } from '../db/types';
 import type { RemoteRow } from './mapping';
 
+/** Fotos de progresso ficam num bucket privado à parte; o resto, em "photos". Caminho: {uid}/{tabela}/{id}/{arquivo}. */
+export const bucketFor = (path: string) => (path.split('/')[1] === 'progress_photos' ? 'progress-photos' : 'photos');
+
 /** Tudo o que o motor de sync precisa do servidor. Os testes usam uma implementação em memória. */
 export interface Remote {
   userId(): Promise<string | null>;
@@ -52,17 +55,20 @@ export function supabaseRemote(client: SupabaseClient): Remote {
     },
 
     async uploadPhoto(path, blob) {
-      check(await client.storage.from('photos').upload(path, blob, { upsert: true, contentType: blob.type || 'image/webp' }));
+      check(await client.storage.from(bucketFor(path)).upload(path, blob, { upsert: true, contentType: blob.type || 'image/webp' }));
     },
 
     async downloadPhoto(path) {
-      const { data } = check(await client.storage.from('photos').download(path));
+      const { data } = check(await client.storage.from(bucketFor(path)).download(path));
       if (!data) throw new Error('Foto não encontrada');
       return data;
     },
 
     async removePhotos(paths) {
-      if (paths.length) check(await client.storage.from('photos').remove(paths));
+      for (const b of new Set(paths.map(bucketFor))) {
+        const list = paths.filter((p) => bucketFor(p) === b);
+        check(await client.storage.from(b).remove(list));
+      }
     },
 
     async replaceReminders(eventId, rows) {

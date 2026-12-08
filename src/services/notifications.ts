@@ -1,7 +1,8 @@
 import { db } from '../db/schema';
 import { settings } from '../db/settings';
-import type { AgendaEvent, ReminderRow, RoutineBlock } from '../db/types';
+import type { AgendaEvent, Profile, ReminderRow, RoutineBlock, Template } from '../db/types';
 import { nextOccurrences } from '../domain/recurrence';
+import { plannedTemplate } from '../domain/weeklyPlan';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { eventRepo } from '../repos/eventRepo';
 import { ROUTINE_LABEL } from '../repos/routineRepo';
@@ -182,6 +183,60 @@ export async function scheduleRoutineBlock(b: RoutineBlock) {
   armLocalTimers();
 }
 
+// ids fixos (reminders.event_id é uuid): um "evento" para a água e outro para o treino do dia
+export const WATER_REMINDER_ID = '00000000-0000-4000-8000-00000000a001';
+export const WORKOUT_REMINDER_ID = '00000000-0000-4000-8000-00000000a002';
+const REMINDER_DAYS = 3;
+
+/** Horários de água: a cada `hours` h, de 08:00 a 22:00, nos próximos 3 dias. Puro, para teste. */
+export function waterReminderTimes(hours: number, now = new Date(), days = REMINDER_DAYS): Date[] {
+  const out: Date[] = [];
+  if (!(hours >= 1 && hours <= 6)) return out;
+  for (let d = 0; d < days; d++) {
+    for (let h = 8; h <= 22; h += hours) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, h, 0);
+      if (at > now) out.push(at);
+    }
+  }
+  return out;
+}
+
+async function replaceFixed(id: string, rows: ReminderRow[]) {
+  await settings.set(localKey(id), rows);
+  if (isSupabaseConfigured) await outbox.enqueue({ kind: 'reminders.replace', eventId: id, reminders: rows });
+  armLocalTimers();
+}
+
+export async function scheduleWaterReminders(profile: Profile) {
+  const hours = profile.settings.waterReminderHours;
+  if (!hours) return cancelEvent(WATER_REMINDER_ID);
+  const rows = waterReminderTimes(hours).map((at) => ({
+    id: crypto.randomUUID(),
+    eventId: WATER_REMINDER_ID,
+    fireAt: at.toISOString(),
+    title: 'Hora da água',
+    body: 'Um copo agora ajuda a bater a meta.',
+    url: '/'
+  }));
+  await replaceFixed(WATER_REMINDER_ID, rows);
+}
+
+/** Lembrete do treino do dia (só nos dias com ficha na rotina semanal), próximos 7 dias. */
+export async function scheduleWorkoutReminder(profile: Profile, templates: Template[]) {
+  const time = profile.settings.workoutReminderTime;
+  if (!time) return cancelEvent(WORKOUT_REMINDER_ID);
+  const [h, m] = time.split(':').map(Number);
+  const now = new Date();
+  const rows: ReminderRow[] = [];
+  for (let d = 0; d < 7; d++) {
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, h, m);
+    const t = plannedTemplate(profile, at.getDay(), templates);
+    if (!t || at <= now) continue;
+    rows.push({ id: crypto.randomUUID(), eventId: WORKOUT_REMINDER_ID, fireAt: at.toISOString(), title: `Treino de hoje: ${t.name}`, body: 'Toque para começar.', url: '/?start=treino' });
+  }
+  await replaceFixed(WORKOUT_REMINDER_ID, rows);
+}
+
 /** Ao abrir o app: renova lembretes repetidos que estão acabando (ex.: depois de 10 ocorrências). */
 export async function refreshRecurringReminders() {
   const now = new Date().toISOString();
@@ -193,6 +248,15 @@ export async function refreshRecurringReminders() {
   for (const b of (await db.routine.toArray()).filter((x) => x.remind && !x.deletedAt)) {
     const rows = await settings.get<ReminderRow[]>(localKey(b.id), []);
     if (rows.filter((r) => r.fireAt > now).length < 3) await scheduleRoutineBlock(b);
+  }
+  const profile = await db.profile.get('me');
+  if (profile && !profile.deletedAt) {
+    const water = await settings.get<ReminderRow[]>(localKey(WATER_REMINDER_ID), []);
+    if (profile.settings.waterReminderHours && water.filter((r) => r.fireAt > now).length < 4) await scheduleWaterReminders(profile);
+    const wk = await settings.get<ReminderRow[]>(localKey(WORKOUT_REMINDER_ID), []);
+    if (profile.settings.workoutReminderTime && wk.filter((r) => r.fireAt > now).length < 2) {
+      await scheduleWorkoutReminder(profile, (await db.templates.toArray()).filter((t) => !t.deletedAt));
+    }
   }
 }
 

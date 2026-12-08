@@ -35,6 +35,10 @@ export const REMOTE_TABLES = [
   'routine_blocks',
   'recipes',
   'shopping_items',
-  'measurements'
+  'measurements',
+  'habits',
+  'habit_logs',
+  'checkins',
+  'progress_photos'
 ] as const;
 export type RemoteTable = (typeof REMOTE_TABLES)[number];

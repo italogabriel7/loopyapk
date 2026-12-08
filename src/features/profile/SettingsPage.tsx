@@ -19,6 +19,8 @@ import {
 import { engine } from '../../sync';
 import { useSyncStatus } from '../../sync/useSyncStatus';
 import { wipeLocalData } from '../auth/AuthGate';
+import { useProfile } from '../../hooks/useProfile';
+import { CalendarSettings, IOSInstallHint, MascotSettings, ReminderSettings, WeatherSettings } from './Fase4Settings';
 
 const VERSION = __APP_VERSION__;
 
@@ -27,6 +29,7 @@ export default function SettingsPage() {
   const toast = useToast();
   const confirm = useConfirm();
   const status = useSyncStatus();
+  const profile = useProfile();
   const fileRef = useRef<HTMLInputElement>(null);
   const [perm, setPerm] = useState(notificationPermission());
   const [pushOn, setPushOn] = useState(false);
@@ -140,6 +143,7 @@ export default function SettingsPage() {
 
       <section className="card stack">
         <h2 className="title-md row"><Bell size={20} color="var(--accent)" /> Notificações</h2>
+        <IOSInstallHint />
         {!pushSupported() ? (
           <p className="body muted">Este navegador não suporta notificações. No Android, use o Chrome e instale o app.</p>
         ) : (
@@ -182,6 +186,15 @@ export default function SettingsPage() {
           </>
         )}
       </section>
+
+      {profile && (
+        <>
+          <ReminderSettings profile={profile} />
+          <WeatherSettings profile={profile} />
+          <CalendarSettings profile={profile} />
+          <MascotSettings profile={profile} />
+        </>
+      )}
 
       <section className="card stack">
         <h2 className="title-md row"><Cloud size={20} color="var(--accent)" /> Sincronização</h2>

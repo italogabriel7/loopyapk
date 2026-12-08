@@ -17,13 +17,13 @@ export class AIError extends Error {
   }
 }
 
-export type AIFunction = 'analyze-food-photo' | 'voice-note' | 'ask-data' | 'suggest-food';
+export type AIFunction = 'analyze-food-photo' | 'voice-note' | 'ask-data' | 'suggest-food' | 'water-goal' | 'ics-sync';
 
 export async function invokeAI<T>(name: AIFunction, body: Record<string, unknown> | FormData): Promise<T> {
-  if (!isSupabaseConfigured) throw new AIError('Os recursos de IA precisam da conta sincronizada (Supabase).', 'config');
-  if (!navigator.onLine) throw new AIError('Sem internet. A IA precisa de conexão.', 'offline');
+  if (!isSupabaseConfigured) throw new AIError('Este recurso precisa da conta sincronizada (Supabase).', 'config');
+  if (!navigator.onLine) throw new AIError('Sem internet. Tente de novo quando a conexão voltar.', 'offline');
   const { data: s } = await supabase.auth.getSession();
-  if (!s.session) throw new AIError('Entre na sua conta para usar a IA.', 'sessao');
+  if (!s.session) throw new AIError('Entre na sua conta para usar este recurso.', 'sessao');
 
   const { data, error } = await supabase.functions.invoke<T>(name, { body });
   if (!error) return data as T;

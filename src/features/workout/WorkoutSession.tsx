@@ -4,7 +4,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, Check, History, Plus, SkipForward } from 'lucide-react';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { NumberInput } from '../../components/FormField';
+import { Mascot } from '../../components/mascot/Mascot';
 import { Celebration } from '../../components/ui/Celebration';
+import { markCelebration } from '../../lib/mascot/celebrate';
 import type { Template } from '../../db/types';
 import { fmtNum } from '../../domain/dates';
 import { useProfile } from '../../hooks/useProfile';
@@ -125,6 +127,7 @@ function Running({
     const r = await checkPersonalRecord(ex.exerciseId, set.weightKg, set.reps, earlier);
     if (r.isPR) {
       prCount.current += 1;
+      void markCelebration();
       setPr({
         title: 'Novo recorde!',
         detail: `${ex.name}: ${fmtNum(set.weightKg ?? 0, 1)} kg × ${set.reps}${r.type === '1rm' ? ' (melhor 1RM estimado)' : ''}`
@@ -229,12 +232,20 @@ function Running({
 
       <button className="btn-primary" onClick={() => void finish()}>Finalizar</button>
 
-      {pr && <Celebration title={pr.title} detail={pr.detail} onDone={() => setPr(null)} />}
+      {pr && (
+        <Celebration
+          title={pr.title}
+          detail={pr.detail}
+          icon={profile?.mascotEnabled !== false ? <Mascot state="celebrate" size={96} animate={profile?.animationsEnabled !== false} label="" /> : undefined}
+          onDone={() => setPr(null)}
+        />
+      )}
     </main>
   );
 }
 
 function Summary({ summary, onDone }: { summary: SessionSummary & { prs: number }; onDone: () => void }) {
+  const profile = useProfile();
   const items = [
     { label: 'Duração', value: `${fmtNum(summary.minutes)} min` },
     { label: 'Volume', value: `${fmtNum(summary.volume)} kg` },
@@ -243,7 +254,12 @@ function Summary({ summary, onDone }: { summary: SessionSummary & { prs: number 
   ];
   return (
     <main className="screen screen--full stack">
-      <h1 className="display" style={{ marginTop: 24 }}>Treino concluído</h1>
+      {profile && profile.mascotEnabled !== false && (
+        <div style={{ display: 'grid', placeItems: 'center', marginTop: 16 }}>
+          <Mascot state={summary.prs > 0 ? 'celebrate' : 'happy'} size={120} animate={profile.animationsEnabled !== false} />
+        </div>
+      )}
+      <h1 className="display" style={{ marginTop: profile?.mascotEnabled !== false ? 0 : 24, textAlign: 'center' }}>Treino concluído</h1>
       {summary.prs > 0 && (
         <p className="body" style={{ color: 'var(--accent)', fontWeight: 600 }}>
           {summary.prs === 1 ? '1 recorde novo' : `${summary.prs} recordes novos`} hoje.
