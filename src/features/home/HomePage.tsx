@@ -125,7 +125,7 @@ function Dashboard({ profile }: { profile: Profile }) {
           <button
             className={styles.start}
             disabled={!planned.exercises.length}
-            onClick={() => navigate(`/treino/fichas/${planned.id}?iniciar=1`)}
+            onClick={() => navigate(`/treino/sessao/${planned.id}`)}
             aria-label={`Iniciar ${planned.name}, cerca de ${estimateMinutes(planned)} minutos`}
           >
             Iniciar

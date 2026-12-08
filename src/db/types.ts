@@ -65,6 +65,13 @@ export interface Food extends SyncFields {
   isCustom: boolean;
 }
 
+/** Alimento favorito (estrela na busca). */
+export interface FoodFavorite extends SyncFields {
+  id: string;
+  foodId: string;
+  defaultGrams?: number | null;
+}
+
 export type MealType = 'cafe' | 'almoco' | 'lanche' | 'jantar' | 'ceia';
 
 /** Valores congelados no momento do registro. */
@@ -104,6 +111,13 @@ export interface Exercise extends SyncFields {
   met: number;
 }
 
+/** Uma série feita na sessão de treino. */
+export interface SetLog {
+  weightKg: number | null;
+  reps: number | null;
+  doneAt: ISODateTime;
+}
+
 export interface WorkoutItem {
   exerciseId: string;
   name: string;
@@ -112,12 +126,16 @@ export interface WorkoutItem {
   reps?: number | null;
   weightKg?: number | null;
   kcal: number;
+  /** Séries feitas, na ordem (só nos treinos registrados pela sessão). Fica no jsonb `items`. */
+  setLog?: SetLog[] | null;
 }
 
 export interface Workout extends SyncFields {
   id: string;
   date: ISODate;
   time: HHmm;
+  /** Ficha usada (sessão de treino); null = registro manual ou cardio. */
+  templateId?: string | null;
   items: WorkoutItem[];
   photos: PhotoRef[];
   note?: string | null;

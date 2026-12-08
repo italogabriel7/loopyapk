@@ -5,9 +5,9 @@ App pessoal de rotina, em português e com tema escuro, que funciona sem interne
 ## Funcionalidades
 
 - **Início:** painel do dia com calorias (consumido, gasto e restante), macros, água, passos, treino, semana, próximos compromissos e notas fixadas.
-- **Comida:** refeições por dia, busca de alimentos, alimento próprio, leitor de código de barras (com Open Food Facts), fotos e "copiar dia".
+- **Comida:** refeições por dia, busca com recentes e favoritos (+ de 1 toque com a última porção), "repetir de ontem" por refeição, alimento próprio, leitor de código de barras (com Open Food Facts), fotos e "copiar dia".
 - **Água:** copos configuráveis e meta calculada pelo peso.
-- **Treino:** registro com kcal estimadas, fichas com modo execução e timer de descanso.
+- **Treino:** rotina semanal de fichas, sessão com peso/reps da última vez, descanso automático, tela sempre acesa, recordes (Epley) com comemoração e histórico de carga por exercício.
 - **Agenda:** calendário, recorrência e lembretes por push com os botões "Concluir" e "Adiar 10 min".
 - **Notas:** cores, fixar, checklist e salvamento automático.
 - **Rotina:** timeline semanal com blocos e lembretes.
@@ -65,6 +65,7 @@ As migrations ficam em `supabase/migrations/`:
 | `0003_storage.sql` | Bucket de fotos |
 | `0004_cron.sql` | Agendamento dos lembretes |
 | `0005_realtime.sql` | Atualização em tempo real entre aparelhos |
+| `0006_fase2.sql` | Favoritos de alimentos e ficha usada em cada treino |
 
 O passo a passo completo, incluindo o push, está em [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
 

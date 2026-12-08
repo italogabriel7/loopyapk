@@ -33,7 +33,10 @@ export const routes: RouteObject[] = [
               { path: '/configuracoes', ...page(() => import('./features/profile/SettingsPage')) }
             ]
           },
-          // Telas cheias (sem BottomBar)
+          // Telas cheias (sem BottomNav)
+          { path: '/comida/adicionar', ...page(() => import('./features/food/FoodSearchPage')) },
+          { path: '/treino/sessao/:id', ...page(() => import('./features/workout/WorkoutSession')) },
+          { path: '/treino/exercicio/:id', ...page(() => import('./features/workout/ExerciseHistory')) },
           { path: '/treino/fichas/:id', ...page(() => import('./features/workout/TemplatesPage')) },
           { path: '/agenda/novo', ...page(() => import('./features/agenda/EventEditorPage')) },
           { path: '/agenda/:id', ...page(() => import('./features/agenda/EventEditorPage')) },

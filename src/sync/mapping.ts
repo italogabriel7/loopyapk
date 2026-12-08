@@ -3,6 +3,7 @@ import type { SyncStore } from '../db/schema';
 export const STORE_TO_REMOTE: Record<SyncStore, string> = {
   profile: 'profiles',
   foods: 'foods',
+  favorites: 'food_favorites',
   exercises: 'exercises',
   meals: 'meals',
   water: 'water_entries',

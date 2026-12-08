@@ -150,6 +150,7 @@ A function está com `verify_jwt = false` (em `supabase/config.toml`) porque que
 
 3. Rode `supabase/migrations/0004_cron.sql`, colando no SQL Editor ou com `npx supabase@latest db push`.
 4. Rode `supabase/migrations/0005_realtime.sql`. É ele que faz outro aparelho receber as mudanças na hora.
+5. Rode `supabase/migrations/0006_fase2.sql` (favoritos de alimentos e `workouts.template_id`). **Sem ela o sync da versão nova falha**, porque o app envia essas colunas e a tabela `food_favorites`.
 
 ### 7.4 Conferir
 

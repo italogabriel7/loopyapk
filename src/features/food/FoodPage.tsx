@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Copy, Plus } from 'lucide-react';
+import { Copy, Plus, RotateCcw } from 'lucide-react';
 import { MacroBars } from '../../components/ui/MacroBars';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 import { SwipeToDelete } from '../../components/ui/SwipeToDelete';
@@ -10,7 +10,7 @@ import { WeekStrip } from '../../components/ui/WeekStrip';
 import { useToast } from '../../components/Toast';
 import type { Meal, MealItem, MealType } from '../../db/types';
 import { macroGoals, sumNutrients } from '../../domain/calories';
-import { fmtNum, shiftDay } from '../../domain/dates';
+import { fmtNum, nowTime, shiftDay, today } from '../../domain/dates';
 import { useDay } from '../../hooks/useDay';
 import { useDaysWithData } from '../../hooks/useDaysWithData';
 import { useProfile } from '../../hooks/useProfile';
@@ -30,7 +30,9 @@ export default function FoodPage() {
   const undoToast = useUndoToast();
   const marked = useDaysWithData(date, [...FOOD_SOURCES]);
   const meals = useLiveQuery(() => mealRepo.byDate(day), [day]);
-  const yesterdayCount = useLiveQuery(async () => (await mealRepo.byDate(shiftDay(day, -1))).length, [day]) ?? 0;
+  const navigate = useNavigate();
+  const yesterday = useLiveQuery(() => mealRepo.byDate(shiftDay(day, -1)), [day]) ?? [];
+  const yesterdayCount = yesterday.length;
   const [sheet, setSheet] = useState<{ meal?: Meal; type?: MealType } | null>(null);
 
   // atalho do manifest: /comida?novo=1
@@ -53,6 +55,13 @@ export default function FoodPage() {
   const repeatYesterday = async () => {
     const n = await mealRepo.copyDay(shiftDay(day, -1), day);
     toast.show(`${fmtNum(n)} ${n === 1 ? 'refeição copiada' : 'refeições copiadas'} de ontem`);
+  };
+
+  const openSearch = (t: MealType) => navigate(`/comida/adicionar?refeicao=${t}${day === today() ? '' : `&dia=${day}`}`);
+
+  const repeatMeal = async (t: MealType) => {
+    const m = await mealRepo.copyMealType(shiftDay(day, -1), day, t, nowTime());
+    if (m) undoToast.show(`${MEAL_LABEL[t]} de ontem repetido`, () => mealRepo.remove(m.id));
   };
 
   const deleteItem = async (meal: Meal, index: number, item: MealItem) => {
@@ -107,10 +116,15 @@ export default function FoodPage() {
                   <h2 className={styles.mealName}>{label}</h2>
                   <p className={styles.mealSub}>{items.length ? `${fmtNum(kcal)} kcal` : 'Nada registrado'}</p>
                 </div>
-                <button className={styles.add} aria-label={`Adicionar ao ${label.toLowerCase()}`} onClick={() => setSheet({ type: t })}>
+                <button className={styles.add} aria-label={`Adicionar ao ${label.toLowerCase()}`} onClick={() => openSearch(t)}>
                   <Plus size={20} strokeWidth={2.4} aria-hidden />
                 </button>
               </div>
+              {items.length === 0 && yesterday.some((m) => m.type === t && m.items.length) && (
+                <button className={styles.repeat} onClick={() => void repeatMeal(t)}>
+                  <RotateCcw size={16} aria-hidden /> Repetir {label.toLowerCase()} de ontem
+                </button>
+              )}
               {items.length > 0 && (
                 <ul className={styles.items}>
                   {items.map(({ meal, it, i }) => (

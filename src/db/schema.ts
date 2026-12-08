@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type {
-  AgendaEvent, CachedPhoto, Exercise, Food, Meal, Measurement, Note, OutboxOp, Profile,
+  AgendaEvent, CachedPhoto, Exercise, Food, FoodFavorite, Meal, Measurement, Note, OutboxOp, Profile,
   Recipe, RoutineBlock, Setting, ShoppingItem, Template, WaterEntry, Workout
 } from './types';
 import { seedInto } from './seed';
@@ -8,6 +8,7 @@ import { seedInto } from './seed';
 export class LoopyDB extends Dexie {
   profile!: Table<Profile, string>;
   foods!: Table<Food, string>;
+  favorites!: Table<FoodFavorite, string>;
   meals!: Table<Meal, string>;
   water!: Table<WaterEntry, string>;
   exercises!: Table<Exercise, string>;
@@ -44,6 +45,8 @@ export class LoopyDB extends Dexie {
       photoCache: 'path, lastAccess, pending',
       outbox: '++seq, kind'
     });
+    // Fase 2: favoritos de alimentos
+    this.version(2).stores({ favorites: 'id, foodId, dirty' });
     this.on('populate', (tx) => seedInto(tx));
   }
 }
@@ -52,7 +55,7 @@ export const db = new LoopyDB();
 
 /** Stores sincronizadas com o Supabase (na ordem do push/pull). */
 export const SYNC_STORES = [
-  'profile', 'foods', 'exercises', 'meals', 'water', 'workouts', 'templates',
+  'profile', 'foods', 'favorites', 'exercises', 'meals', 'water', 'workouts', 'templates',
   'events', 'notes', 'routine', 'recipes', 'shopping', 'measurements'
 ] as const;
 export type SyncStore = (typeof SYNC_STORES)[number];

@@ -1,0 +1,29 @@
+.page { padding-bottom: calc(32px + var(--safe-bottom)); }
+.title { flex: 1; min-width: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+.elapsed { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+
+/* cronômetro de descanso, grande e fixo no topo */
+.rest {
+  position: sticky; top: 0; z-index: 5;
+  margin: 0 calc(-1 * var(--screen-x)); padding: 8px var(--screen-x);
+  background: var(--bg);
+}
+.restOn { padding-top: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.restLabel { text-align: center; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.restClock { text-align: center; font-size: 64px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.restDone { color: var(--accent); animation: blink 1s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .45; } }
+.restActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.progress { display: flex; justify-content: space-between; font-size: 14px; }
+
+.exName { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-title); }
+.setHead, .setRow { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 8px; align-items: center; }
+.setHead { margin: 8px 0 4px; font-size: 12px; color: var(--text-muted); }
+.setRow { padding: 4px 0; }
+.setRow input { height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.setN { text-align: center; font-weight: 700; color: var(--text-muted); }
+.check { display: grid; place-items: center; width: 48px; height: 44px; border-radius: var(--radius-control); background: var(--surface-2); color: var(--text-muted); }
+.setDone .check { background: var(--accent); color: var(--accent-ink); }
+.setDone .setN { color: var(--accent); }
+
+.stat { margin-top: 4px; font-size: var(--fs-stat); font-weight: var(--fw-stat); font-variant-numeric: tabular-nums; }

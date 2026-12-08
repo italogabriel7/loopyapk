@@ -12,6 +12,7 @@ import { estimateMinutes, hasWeeklyPlan, plannedTemplate, setPlannedTemplate } f
 import { useDay } from '../../hooks/useDay';
 import { useDaysWithData } from '../../hooks/useDaysWithData';
 import { useProfile } from '../../hooks/useProfile';
+import { getActiveSession } from '../../lib/workout/session';
 import { templateRepo, workoutRepo, workoutTotals } from '../../repos/workoutRepo';
 import { CARDIO, type CardioKind } from '../../domain/cardio';
 import { QuickCardioSheet } from './QuickCardioSheet';
@@ -90,10 +91,21 @@ function TodayTab({
   const isToday = day === today();
   const planned = plannedTemplate(profile, date.getDay(), templates);
   const hasPlan = hasWeeklyPlan(profile);
+  const active = useLiveQuery(() => getActiveSession(), []);
 
   return (
     <>
       <WeekStrip selected={date} onSelect={setDay} daysWithData={marked} />
+
+      {active && (
+        <button className={`card ${styles.activeCard}`} onClick={() => navigate(`/treino/sessao/${active.templateId}`)}>
+          <span className="grow" style={{ minWidth: 0 }}>
+            <span className={styles.kicker}>TREINO EM ANDAMENTO</span>
+            <span className={`${styles.activeName} ellipsis`}>{active.templateName}</span>
+          </span>
+          <span className={styles.continue}>Continuar</span>
+        </button>
+      )}
 
       {planned ? (
         <section className="card stack" style={{ gap: 14 }} aria-label={isToday ? 'Treino de hoje' : 'Treino do dia'}>
@@ -117,7 +129,7 @@ function TodayTab({
               )}
             </ul>
           )}
-          <button className={styles.startBtn} disabled={!planned.exercises.length} onClick={() => navigate(`/treino/fichas/${planned.id}?iniciar=1`)}>
+          <button className={styles.startBtn} disabled={!planned.exercises.length} onClick={() => navigate(`/treino/sessao/${planned.id}`)}>
             <Play size={18} fill="currentColor" aria-hidden /> Iniciar treino
           </button>
         </section>
@@ -232,7 +244,7 @@ function TemplatesTab({ profile, templates }: { profile: Profile; templates: Tem
           <button
             className="btn-ghost"
             style={{ background: 'var(--accent)', color: 'var(--accent-ink)', fontWeight: 700 }}
-            onClick={() => navigate(`/treino/fichas/${t.id}?iniciar=1`)}
+            onClick={() => navigate(`/treino/sessao/${t.id}`)}
             disabled={!t.exercises.length}
             aria-label={`Iniciar ${t.name}`}
           >

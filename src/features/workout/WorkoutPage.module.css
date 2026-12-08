@@ -30,3 +30,7 @@
 .tplName { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-title); }
 .planRow { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; padding: 4px 0; }
 .planDay { font-size: 14px; color: var(--text-muted); }
+
+.activeCard { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; color: var(--text); border: 1px solid var(--accent); }
+.activeName { display: block; margin-top: 2px; font-size: var(--fs-title); font-weight: var(--fw-title); }
+.continue { flex: none; display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 16px; border-radius: var(--radius-control); background: var(--accent); color: var(--accent-ink); font-weight: 700; }

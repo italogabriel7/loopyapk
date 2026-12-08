@@ -1,5 +1,5 @@
 import { db } from '../db/schema';
-import type { ISODate, Meal, MealType } from '../db/types';
+import type { ISODate, Meal, MealItem, MealType } from '../db/types';
 import { sumNutrients } from '../domain/calories';
 import { alive, makeRepo } from './base';
 
@@ -41,6 +41,34 @@ export const mealRepo = {
   async last(): Promise<Meal | undefined> {
     const all = (await db.meals.toArray()).filter(alive);
     return all.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))[0];
+  },
+
+  /**
+   * Adiciona um item à refeição do tipo no dia (a mais recente, se houver várias);
+   * sem nenhuma, cria uma. Devolve como desfazer.
+   */
+  async addItem(date: ISODate, type: MealType, item: MealItem, time: string): Promise<{ undo: () => Promise<void> }> {
+    const same = (await this.byDate(date)).filter((m) => m.type === type);
+    const target = same[same.length - 1];
+    if (target) {
+      const before = target.items;
+      await base.update(target.id, { items: [...before, item] });
+      return { undo: () => base.update(target.id, { items: before }) };
+    }
+    const m = await base.create({ date, time, type, items: [item], photos: [], note: null });
+    return { undo: () => base.remove(m.id) };
+  },
+
+  /** Itens de um tipo de refeição num dia (todas as refeições daquele tipo juntas). */
+  async itemsOf(date: ISODate, type: MealType): Promise<MealItem[]> {
+    return (await this.byDate(date)).filter((m) => m.type === type).flatMap((m) => m.items);
+  },
+
+  /** Copia os itens de um tipo de refeição de um dia para outro, numa refeição nova. */
+  async copyMealType(from: ISODate, to: ISODate, type: MealType, time: string): Promise<Meal | null> {
+    const items = await this.itemsOf(from, type);
+    if (!items.length) return null;
+    return base.create({ date: to, time, type, items, photos: [], note: null });
   },
 
   /** Copia as refeições de um dia para outro (sem fotos). Devolve quantas copiou. */
