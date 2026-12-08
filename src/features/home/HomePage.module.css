@@ -1,39 +1,34 @@
-.header { display: flex; align-items: center; gap: 8px; }
-.date { margin-top: 2px; font-size: 14px; color: var(--text-muted); }
-.small { display: block; font-size: 12px; color: var(--text-muted); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--touch); }
 
-/* card de calorias: Meta / Consumido / Treino */
-.kv { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; margin: 0; font-size: 14px; }
-.kv > div { display: flex; justify-content: space-between; gap: 8px; }
-.kv dt { color: var(--text-muted); }
-.kv dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-/* treino do dia */
-.workout { display: flex; align-items: center; gap: 12px; }
-.workoutMain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: var(--touch); text-align: left; color: var(--text); }
-.workoutIcon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--surface-2); }
-.workoutName { display: block; margin-top: 2px; font-size: var(--fs-title); font-weight: var(--fw-title); }
-.start {
-  flex: none; min-height: var(--touch); padding: 0 16px; border-radius: var(--radius-control);
-  background: var(--accent-fill); color: var(--accent-ink); font-size: 14px; font-weight: 700;
+.greeting { display: flex; align-items: center; gap: 12px; margin-top: -4px; }
+.hello { margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-h1); letter-spacing: var(--ls-h1); line-height: 1.15; }
+.sub { margin: 2px 0 0; font-size: 14px; color: var(--text-2); }
+.streak {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 10px 0 0; padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--food-soft); border: 1px solid rgba(255, 159, 67, .25);
+  font-size: 13px; font-weight: 700; color: var(--text);
 }
-.start:active { transform: scale(.97); }
-.start:disabled { opacity: .5; }
-
-/* Atividade / Passos */
-.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; color: var(--text); }
-.stat { margin-top: 4px; font-size: var(--fs-stat); font-weight: var(--fw-stat); font-variant-numeric: tabular-nums; line-height: 1.2; }
-.unit { font-size: 14px; font-weight: 500; color: var(--text-muted); }
-
-/* próximo compromisso */
-.next { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; color: var(--text); }
-.nextTime { flex: none; min-width: 48px; font-size: var(--fs-title); font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-.nextTitle { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; }
-
-/* mascote no canto (topo direito) do card de calorias */
-.mascot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -8px -4px -14px 0; min-height: 64px; }
+.mascot { position: relative; flex: none; display: flex; flex-direction: column; align-items: flex-end; }
 .bubble {
-  margin-top: 6px; padding: 6px 10px; border-radius: 14px 14px 4px 14px;
-  background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap;
+  position: absolute; right: 64px; top: -6px; z-index: 1;
+  padding: 6px 10px; border-radius: 14px 14px 4px 14px;
+  background: var(--surface-3); border: 1px solid var(--border-strong);
+  color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap;
 }
-.streak { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; }
+
+/* Meta / Consumido / Treino */
+.kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding-top: 12px; border-top: 1px solid var(--divider); }
+.kv > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.kv dt { font-size: 12px; color: var(--text-2); }
+.kv dd { margin: 0; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* data do próximo compromisso */
+.when {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: var(--r-sm);
+  background: var(--primary-soft); color: var(--lilac);
+  font-size: 11px; line-height: 1.1;
+}
+.when b { font-size: 16px; color: var(--text); }

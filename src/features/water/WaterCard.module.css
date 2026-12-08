@@ -1,0 +1,11 @@
+.icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--water-soft); color: var(--water); }
+.title { display: block; font-size: 15px; font-weight: 600; }
+.add {
+  flex: 1; height: 44px;
+  border-radius: var(--r-sm);
+  background: var(--water-soft); color: var(--water);
+  border: 1px solid rgba(56, 168, 255, .25);
+  font-size: 14px; font-weight: 700;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.add:active { transform: scale(.97); }
