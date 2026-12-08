@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(0, 0, 0, .6);
+  background: rgba(5, 4, 12, .7);
 }
 .dialog {
   display: flex;
@@ -14,9 +14,11 @@
   width: 100%;
   max-width: 400px;
   padding: 20px;
-  border-radius: 20px;
+  border-radius: var(--r-xl);
   background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, .55);
 }
 .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
-.primary { background: var(--accent); color: var(--on-accent); }
-.danger { background: var(--danger); color: #fff; }
+.buttons .primary { background: var(--accent-fill); color: var(--on-accent); border-color: transparent; }
+.buttons .danger { background: var(--danger-solid); color: #fff; border-color: transparent; }

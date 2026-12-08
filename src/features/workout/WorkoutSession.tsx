@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, Check, History, Plus, SkipForward } from 'lucide-react';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { NumberInput } from '../../components/FormField';
-import { Mascot } from '../../components/mascot/Mascot';
+import { Mascot } from '../../components/brand/Mascot';
 import { Celebration } from '../../components/ui/Celebration';
 import { markCelebration } from '../../lib/mascot/celebrate';
 import type { Template } from '../../db/types';
@@ -236,7 +236,7 @@ function Running({
         <Celebration
           title={pr.title}
           detail={pr.detail}
-          icon={profile?.mascotEnabled !== false ? <Mascot state="celebrate" size={96} animate={profile?.animationsEnabled !== false} label="" /> : undefined}
+          icon={profile?.mascotEnabled !== false ? <Mascot state="conquista" size={96} animate={profile?.animationsEnabled !== false} decorative /> : undefined}
           onDone={() => setPr(null)}
         />
       )}
@@ -256,7 +256,7 @@ function Summary({ summary, onDone }: { summary: SessionSummary & { prs: number 
     <main className="screen screen--full stack">
       {profile && profile.mascotEnabled !== false && (
         <div style={{ display: 'grid', placeItems: 'center', marginTop: 16 }}>
-          <Mascot state={summary.prs > 0 ? 'celebrate' : 'happy'} size={120} animate={profile.animationsEnabled !== false} />
+          <Mascot state="conquista" size={140} animate={profile.animationsEnabled !== false} label={summary.prs > 0 ? 'Loopy comemorando o recorde' : 'Loopy comemorando o treino'} />
         </div>
       )}
       <h1 className="display" style={{ marginTop: profile?.mascotEnabled !== false ? 0 : 24, textAlign: 'center' }}>Treino concluído</h1>

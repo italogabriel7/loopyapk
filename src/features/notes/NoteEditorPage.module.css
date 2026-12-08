@@ -19,5 +19,5 @@
   border: 2px solid var(--text-2);
   border-radius: 6px;
 }
-.check[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.check[aria-pressed='true'] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .title::placeholder, .body::placeholder, .item::placeholder { color: var(--text-2); }

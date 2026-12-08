@@ -11,7 +11,7 @@ import { aiMessage, invokeAI } from '../../lib/ai';
 import { eventRepo } from '../../repos/eventRepo';
 import { noteRepo } from '../../repos/noteRepo';
 import { scheduleEvent } from '../../services/notifications';
-import { EVENT_COLORS } from '../agenda/EventEditorPage';
+import { EVENT_COLORS } from '../agenda/agendaFormat';
 import { useRecorder } from './useRecorder';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -24,7 +24,7 @@ export function VoiceNoteButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button className="icon-btn" aria-label="Nota ou compromisso por voz" onClick={() => setOpen(true)}>
+      <button className="icon-btn icon-btn--soft" aria-label="Nota ou compromisso por voz" onClick={() => setOpen(true)}>
         <Mic size={22} aria-hidden />
       </button>
       {/* desmonta ao fechar: uma gravação em andamento é descartada */}

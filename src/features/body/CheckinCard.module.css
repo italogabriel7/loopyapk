@@ -1,8 +1,12 @@
 .row { display: flex; align-items: center; gap: 8px; }
-.label { display: inline-flex; align-items: center; gap: 6px; width: 84px; font-size: 14px; color: var(--text-muted); }
+.label { display: inline-flex; align-items: center; gap: 6px; width: 84px; flex: none; font-size: 14px; color: var(--text-2); }
 .scale { flex: 1; display: flex; gap: 6px; }
 .dot {
-  flex: 1; min-width: 44px; height: 44px; border-radius: var(--radius-control);
-  background: var(--surface-2); color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums;
+  flex: 1; min-width: 44px; height: 44px; border-radius: var(--r-sm);
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
-.dot[aria-checked='true'] { background: var(--accent); color: var(--accent-ink); }
+.dot:active { transform: scale(.95); }
+.dot[aria-checked='true'] { background: var(--primary-solid); border-color: transparent; color: var(--on-primary); box-shadow: 0 4px 14px rgba(124, 77, 235, .35); }
+@media (max-width: 370px) { .label { width: 70px; } .scale { gap: 4px; } }

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, ScrollRestoration, useNavigate } from 'react-router-dom';
 import { ConfirmProvider } from './components/ConfirmDialog';
 import { InstallBanner } from './components/InstallBanner';
 import { QuickActions } from './components/QuickActions';
@@ -8,6 +8,8 @@ import { UpdatePrompt } from './components/UpdatePrompt';
 import { AuthGate } from './features/auth/AuthGate';
 import { eventRepo } from './repos/eventRepo';
 import { cancelEvent } from './services/notifications';
+
+const TABS = new Set(['/', '/comida', '/treino', '/agenda', '/notas']);
 
 /** Mensagens do service worker (ex.: "Concluir" tocado na notificação com o app aberto). */
 function useServiceWorkerMessages() {
@@ -38,6 +40,8 @@ export default function App() {
         <AuthGate>
           <QuickActions />
           <Outlet />
+          {/* cada aba guarda a própria rolagem (chave = caminho) */}
+          <ScrollRestoration getKey={(loc) => (TABS.has(loc.pathname) ? loc.pathname : loc.key)} />
           <InstallBanner />
         </AuthGate>
         <UpdatePrompt />

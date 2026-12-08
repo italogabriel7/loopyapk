@@ -13,3 +13,6 @@ if (typeof window !== 'undefined' && typeof globalThis.Request === 'function') {
     }
   } as typeof Request;
 }
+
+// jsdom não implementa scrollTo (usado pelo ScrollRestoration)
+if (typeof window !== 'undefined') window.scrollTo = (() => undefined) as typeof window.scrollTo;

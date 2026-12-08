@@ -1,71 +1,134 @@
+/*
+ * Loopy — design tokens (identidade roxa + mascote robô).
+ * Tema escuro é o padrão. Os valores ficam prontos para um futuro [data-theme="light"].
+ */
 :root {
-  /* ---- Cores (Loopy v2) ---- */
-  --bg:          #0B0B0C;
-  --surface:     #1A1A1C;
-  --surface-2:   #26262A;
-  --nav-bg:      #141416;
-  --border:      #222226;
-  --text:        #FFFFFF;
-  --text-muted:  #A1A1A8;
-  --accent:      #E5FF1F;  /* limão: ação principal, item ativo */
-  --accent-ink:  #111111;  /* texto sobre o limão */
-  --water:       #5AB4FF;
-  --protein:     #6E8BFF;
-  --carbs:       #E5FF1F;
-  --fat:         #FF8A3D;
-  --success:     #7BD88F;
-  --danger:      #FF5C5C;
+  /* ---- Base ---- */
+  --bg:            #0B0B10;
+  --bg-elevated:   #12111A;
+  --surface:       #1B1927;
+  --surface-2:     #24212F;
+  --surface-3:     #2E2A3D;
+  --border:        rgba(167, 139, 250, 0.14);
+  --border-strong: rgba(167, 139, 250, 0.28);
 
-  /* nomes antigos, mantidos como apelidos para as telas ainda não redesenhadas */
-  --on-accent:   var(--accent-ink);
-  --text-2:      var(--text-muted);
-  --divider:     #2C2C30;
-  --calories:    #FF8A3D;
-  --burned:      #6E8BFF;
-  --steps:       var(--accent);
+  /* ---- Marca ---- */
+  --primary:       #8B5CF6;   /* brilho, anéis, decoração */
+  --primary-solid: #7C4DEB;   /* fundo de botão com texto branco (contraste 5,1:1) */
+  --primary-hover: #6D3FD9;
+  --primary-press: #5E33C7;
+  --lilac:         #A78BFA;   /* texto/ícone de destaque sobre fundo escuro */
+  --primary-soft:  rgba(139, 92, 246, 0.16);
+  --primary-glow:  rgba(139, 92, 246, 0.45);
+  --on-primary:    #FFFFFF;
+  --ink-dark:      #0B0B10;   /* texto sobre cores claras escolhidas pelo usuário */
 
-  /* blocos da rotina */
-  --blk-faculdade: #8E7CFF;
-  --blk-academia:  #3DDC84;
-  --blk-trabalho:  #5B8DEF;
-  --blk-refeicao:  #FF9F43;
-  --blk-estudo:    #E5FF1F;
-  --blk-sono:      #6B6B75;
-  --blk-outro:     #9A9AA0;
+  /* ---- Texto ---- */
+  --text:   #F8FAFC;
+  --text-2: #A1A1AA;
+  --text-3: #8A8A94;          /* #71717A não passa 4,5:1 sobre --surface; clareado */
 
-  /* cores de nota */
-  --note-default:  #1A1A1C;
-  --note-lime:     #2A3008;
-  --note-orange:   #3A1E10;
-  --note-blue:     #142238;
-  --note-purple:   #241F3D;
-  --note-green:    #0F2E1D;
+  /* ---- Semânticas (água azul, comida laranja, conclusão verde) ---- */
+  --water:        #38A8FF;
+  --water-soft:   rgba(56, 168, 255, 0.16);
+  --food:         #FF9F43;
+  --food-soft:    rgba(255, 159, 67, 0.16);
+  --workout:      #A78BFA;
+  --workout-soft: rgba(167, 139, 250, 0.16);
+  --success:      #22C55E;
+  --success-soft: rgba(34, 197, 94, 0.16);
+  --danger:       #F43F5E;
+  --danger-solid: #E11D48;   /* fundo de botão com texto branco */
+  --warning:      #FBBF24;
+
+  /* ---- Macros ---- */
+  --protein: #8B5CF6;
+  --carbs:   #FBBF24;
+  --fat:     #FF7A45;
+
+  /* ---- Gradientes ---- */
+  --grad-primary:     linear-gradient(135deg, #7C4DEB 0%, #A78BFA 100%);
+  --grad-hero:        radial-gradient(120% 80% at 80% 0%, rgba(139, 92, 246, 0.35) 0%, rgba(11, 11, 16, 0) 60%);
+  --grad-card-active: linear-gradient(135deg, rgba(139, 92, 246, 0.28) 0%, rgba(139, 92, 246, 0.08) 100%);
 
   /* ---- Tipografia ---- */
-  --font: 'Inter', system-ui, -apple-system, sans-serif;
-  --fs-h1: 28px;    --fw-h1: 800;  --ls-h1: -0.5px;
-  --fs-title: 16px; --fw-title: 700;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-display: 30px; --fw-display: 800; --ls-display: -0.6px;
+  --fs-h1: 26px;      --fw-h1: 800;      --ls-h1: -0.5px;
+  --fs-h2: 18px;      --fw-h2: 700;
+  --fs-title: 15px;   --fw-title: 600;
   --fs-body: 14px;
   --fs-small: 12px;
-  --fs-stat: 22px;  --fw-stat: 800;
+  --fs-tiny: 11px;
+  --fs-stat: 28px;    --fw-stat: 800;
 
-  /* ---- Forma e espaçamento ---- */
-  --radius-card: 22px;
-  --radius-control: 12px;
-  --radius-day: 14px;
-  --pad-card: 18px;
-  --gap-section: 14px;
-  --pad-page-x: 20px;
-  --bar-h: 6px;
+  /* ---- Espaçamento (8/12/16/24) ---- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --page-x: 16px;
 
-  /* ---- Layout ---- */
-  --screen-x: var(--pad-page-x);
-  /* altura da BottomNav sem o safe-area (8 + 49 + 6) */
+  /* ---- Raio (16–24) ---- */
+  --r-sm: 12px; --r-md: 16px; --r-lg: 20px; --r-xl: 24px; --r-pill: 999px;
+
+  /* ---- Sombra e brilho ---- */
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 8px 24px var(--primary-glow);
+
+  /* ---- Movimento ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms; --dur: 200ms; --dur-slow: 320ms;
+
+  /* ---- Toque e layout ---- */
+  --touch: 44px;
   --nav-h: 64px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
-  --gap-card: var(--gap-section);
-  --radius-field: var(--radius-control);
-  --touch: 44px;
-  --ease-sheet: cubic-bezier(.2, .8, .2, 1);
+
+  /* ======================================================================
+   * Apelidos dos nomes antigos (telas secundárias ainda usam).
+   * --accent  = destaque como TEXTO/ÍCONE/TRAÇO (lilás, legível no escuro)
+   * --accent-fill = destaque como FUNDO com texto por cima
+   * ====================================================================== */
+  --accent:      var(--lilac);
+  --accent-fill: var(--primary-solid);
+  --accent-ink:  var(--on-primary);
+  --on-accent:   var(--on-primary);
+  --text-muted:  var(--text-2);
+  --nav-bg:      rgba(18, 17, 26, 0.92);
+  --divider:     rgba(167, 139, 250, 0.10);
+  --calories:    var(--food);
+  --burned:      var(--water);
+  --steps:       var(--lilac);
+
+  --radius-card:    var(--r-lg);
+  --radius-control: var(--r-sm);
+  --radius-day:     14px;
+  --radius-field:   var(--r-sm);
+  --pad-card:       var(--sp-4);
+  --gap-section:    var(--sp-4);
+  --gap-card:       var(--gap-section);
+  --pad-page-x:     var(--page-x);
+  --screen-x:       var(--page-x);
+  --bar-h:          6px;
+  --ease-sheet:     var(--ease-out);
+
+  /* blocos da rotina */
+  --blk-faculdade: #8E7CFF;
+  --blk-academia:  #22C55E;
+  --blk-trabalho:  #5B8DEF;
+  --blk-refeicao:  #FF9F43;
+  --blk-estudo:    #C4B5FD;
+  --blk-sono:      #6B6B80;
+  --blk-outro:     #9A9AA8;
+
+  /* cores de nota (tons escuros que combinam com a superfície roxa) */
+  --note-default: var(--surface);
+  --note-lime:    #262B12;
+  --note-orange:  #33200F;
+  --note-blue:    #14223A;
+  --note-purple:  #2B2148;
+  --note-green:   #10291D;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
 }

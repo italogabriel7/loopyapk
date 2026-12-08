@@ -1,22 +1,25 @@
-.mealName { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-title); }
-.mealSub { margin-top: 2px; font-size: 12px; color: var(--text-muted); }
-.add {
-  flex: none; display: grid; place-items: center;
-  width: 44px; height: 44px; border-radius: var(--radius-control);
-  background: var(--surface-2); color: var(--accent);
+.left { margin: 0; padding-top: 12px; border-top: 1px solid var(--divider); text-align: center; font-size: 13px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.hint {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--food-soft);
+  border: 1px solid rgba(255, 159, 67, .2);
 }
-.add:active { transform: scale(.95); }
+.hint p { margin: 0; font-size: 13px; color: var(--text); }
+.mealName { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-title); }
+.mealSub { margin: 2px 0 0; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .items { list-style: none; margin: 12px 0 0; padding: 0; }
-.itemRow { border-top: 1px solid var(--surface-2); }
+.itemRow { border-top: 1px solid var(--divider); }
 .item {
   display: flex; align-items: center; gap: 12px;
   width: 100%; min-height: 56px; padding: 10px 0;
   text-align: left; color: var(--text); font-size: 14px;
 }
-.itemName { display: block; }
-.itemPortion { display: block; margin-top: 2px; font-size: 12px; color: var(--text-muted); }
+.itemName { display: block; font-weight: 500; }
+.itemPortion { display: block; margin-top: 2px; font-size: 12px; color: var(--text-2); }
 .repeat {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: var(--touch); margin-top: 8px; padding: 0;
-  color: var(--accent); font-size: 14px; font-weight: 600;
+  color: var(--lilac); font-size: 14px; font-weight: 600;
 }

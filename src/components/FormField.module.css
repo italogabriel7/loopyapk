@@ -14,7 +14,7 @@
   font-size: 14px;
   transition: background 150ms, color 150ms;
 }
-.chipOn { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.chipOn { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
 .dot { width: 10px; height: 10px; border-radius: 50%; }
 
 .switchRow {
@@ -31,7 +31,7 @@
   width: 48px;
   height: 28px;
   border-radius: 14px;
-  background: var(--surface-2);
+  background: var(--surface-3);
   transition: background 150ms;
 }
 .switch > span {
@@ -44,5 +44,5 @@
   background: var(--text-2);
   transition: transform 150ms, background 150ms;
 }
-.switchOn { background: var(--accent); }
+.switchOn { background: var(--accent-fill); }
 .switchOn > span { transform: translateX(20px); background: var(--on-accent); }

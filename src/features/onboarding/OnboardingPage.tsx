@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { FormField, NumberInput, TextInput } from '../../components/FormField';
+import { LoopyLogo } from '../../components/brand/LoopyLogo';
+import { MascotHero } from '../../components/brand/MascotProvisional';
+import { heroSize } from '../../components/brand/mascotAssets';
 import type { PhotoRef } from '../../db/types';
 import { kcalGoal } from '../../domain/calories';
 import { fmtNum } from '../../domain/dates';
@@ -75,7 +78,15 @@ export default function OnboardingPage() {
         <span style={{ width: 44 }} />
       </header>
 
-      <h1 className="display" style={{ margin: '16px 0 24px' }}>{STEPS[step]}</h1>
+      {step === 0 && (
+        <div className={styles.welcome}>
+          <MascotHero size={heroSize()} />
+          <LoopyLogo size="md" />
+          <p className={styles.tagline}>Organize sua rotina, cuide da sua saúde e evolua todos os dias.</p>
+        </div>
+      )}
+
+      <h1 className="display" style={{ margin: step === 0 ? '8px 0 20px' : '16px 0 24px' }}>{STEPS[step]}</h1>
 
       <div className={styles.body}>
         {step === 0 && (

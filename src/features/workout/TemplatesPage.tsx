@@ -6,6 +6,7 @@ import { FormField, NumberInput, TextInput } from '../../components/FormField';
 import type { Template, TemplateExercise } from '../../db/types';
 import { useUndoDelete } from '../../hooks/useUndoDelete';
 import { templateRepo } from '../../repos/workoutRepo';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { ExercisePicker } from './ExercisePicker';
 
 /** /treino/fichas/:id — editar a ficha (id "nova" cria). ?iniciar=1 (links antigos) vai para a sessão. */
@@ -33,6 +34,7 @@ function Missing() {
 
 function Editor({ template }: { template: Template | null }) {
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const undoDelete = useUndoDelete();
   const [name, setName] = useState(template?.name ?? '');
   const [list, setList] = useState<TemplateExercise[]>(template?.exercises ?? []);
@@ -69,6 +71,7 @@ function Editor({ template }: { template: Template | null }) {
             className="icon-btn text-danger"
             aria-label="Excluir ficha"
             onClick={async () => {
+              if (!(await confirm({ title: 'Excluir ficha?', message: `“${template.name}” sai da lista e da rotina semanal.`, confirmLabel: 'Excluir', danger: true }))) return;
               navigate('/treino?aba=fichas', { replace: true });
               await undoDelete(templateRepo, template.id, 'Ficha excluída');
             }}

@@ -2,7 +2,7 @@ import { addDays, startOfWeek } from 'date-fns';
 import type { ISODate } from '../db/types';
 import { toDay } from './dates';
 
-export const HABIT_COLORS = ['#E5FF1F', '#5AB4FF', '#7BD88F', '#FF8A3D', '#8E7CFF', '#FF5C9E'];
+export const HABIT_COLORS = ['#A78BFA', '#E5FF1F', '#5AB4FF', '#7BD88F', '#FF8A3D', '#8E7CFF', '#FF5C9E'];
 
 /**
  * Grade anual estilo GitHub: 53 colunas (semanas, domingo no topo) × 7 linhas,

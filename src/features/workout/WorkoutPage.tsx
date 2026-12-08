@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, ClipboardList, Play, Plus } from 'lucide-react';
+import { Check, ChevronRight, Dumbbell, Play, Plus } from 'lucide-react';
 import { EmptyState } from '../../components/EmptyState';
 import { SelectInput } from '../../components/FormField';
+import { Mascot } from '../../components/brand/Mascot';
+import { Button } from '../../components/ui/Button';
+import { Chip } from '../../components/ui/Chip';
+import { IconButton } from '../../components/ui/IconButton';
+import { IconBadge, ListRow } from '../../components/ui/ListRow';
+import { PageHeader, SectionHeader } from '../../components/ui/PageHeader';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
-import { WeekStrip } from '../../components/ui/WeekStrip';
+import { DatePickerButton, WeekStrip } from '../../components/ui/WeekStrip';
 import type { Profile, Template, Workout } from '../../db/types';
 import { fmtNum, toDay, today, WEEK_ORDER, WEEKDAY_NAMES, WEEKDAY_SHORT, weekOf } from '../../domain/dates';
 import { estimateMinutes, hasWeeklyPlan, plannedTemplate, setPlannedTemplate } from '../../domain/weeklyPlan';
@@ -28,7 +34,7 @@ export default function WorkoutPage() {
   const profile = useProfile();
   const templates = useLiveQuery(() => templateRepo.list(), []);
   const [sheet, setSheet] = useState<{ workout?: Workout } | null>(null);
-  const [day] = useDay();
+  const [day, date, setDay] = useDay();
 
   // atalho do manifest: /treino?novo=1
   useEffect(() => {
@@ -52,9 +58,7 @@ export default function WorkoutPage() {
 
   return (
     <div className="screen stack">
-      <header className="page-header">
-        <h1 className="display">Treino</h1>
-      </header>
+      <PageHeader title="Treino" actions={tab === 'hoje' ? <DatePickerButton value={date} onChange={setDay} /> : undefined} />
       <SegmentedControl
         ariaLabel="Seções do treino"
         options={[{ value: 'hoje', label: 'Hoje' }, { value: 'fichas', label: 'Fichas' }]}
@@ -92,13 +96,14 @@ function TodayTab({
   const planned = plannedTemplate(profile, date.getDay(), templates);
   const hasPlan = hasWeeklyPlan(profile);
   const active = useLiveQuery(() => getActiveSession(), []);
+  const mascotOn = profile.mascotEnabled !== false;
 
   return (
     <>
-      <WeekStrip selected={date} onSelect={setDay} daysWithData={marked} />
+      <WeekStrip selected={date} onSelect={setDay} daysWithData={marked} calendarButton={false} />
 
       {active && (
-        <button className={`card ${styles.activeCard}`} onClick={() => navigate(`/treino/sessao/${active.templateId}`)}>
+        <button className={`card card--active ${styles.activeCard}`} onClick={() => navigate(`/treino/sessao/${active.templateId}`)}>
           <span className="grow" style={{ minWidth: 0 }}>
             <span className={styles.kicker}>TREINO EM ANDAMENTO</span>
             <span className={`${styles.activeName} ellipsis`}>{active.templateName}</span>
@@ -108,86 +113,116 @@ function TodayTab({
       )}
 
       {planned ? (
-        <section className="card stack" style={{ gap: 14 }} aria-label={isToday ? 'Treino de hoje' : 'Treino do dia'}>
-          <div>
-            <p className={styles.kicker}>{isToday ? 'TREINO DE HOJE' : `TREINO DE ${WEEKDAY_NAMES[date.getDay()].toUpperCase()}`}</p>
-            <h2 className={styles.heroName}>{planned.name}</h2>
-            <p className={styles.heroMeta}>
-              {fmtNum(planned.exercises.length)} {planned.exercises.length === 1 ? 'exercício' : 'exercícios'} · ~{fmtNum(estimateMinutes(planned))} min
-            </p>
-          </div>
+        <>
+          {/* card hero da ficha do dia */}
+          <section className={`card card--active ${styles.hero}`} aria-label={isToday ? 'Treino de hoje' : 'Treino do dia'}>
+            <IconBadge icon={Dumbbell} size={56} />
+            <div className="grow" style={{ minWidth: 0 }}>
+              <p className={styles.kicker}>{isToday ? 'TREINO DE HOJE' : `TREINO DE ${WEEKDAY_NAMES[date.getDay()].toUpperCase()}`}</p>
+              <h2 className={`${styles.heroName} ellipsis`}>{planned.name}</h2>
+              <p className={styles.heroMeta}>
+                {fmtNum(planned.exercises.length)} {planned.exercises.length === 1 ? 'exercício' : 'exercícios'}
+                {planned.exercises.length > 0 && ` · ≈ ${fmtNum(estimateMinutes(planned))} min`}
+              </p>
+            </div>
+            <IconButton
+              icon={Play}
+              variant="primary"
+              label={`Iniciar ${planned.name}`}
+              disabled={!planned.exercises.length}
+              onClick={() => navigate(`/treino/sessao/${planned.id}`)}
+            />
+          </section>
+
+          {hasPlan && <WeekProgress profile={profile} templates={templates} date={date} />}
+
           {planned.exercises.length > 0 && (
-            <ul className={styles.exList}>
-              {planned.exercises.slice(0, 3).map((e, i) => (
-                <li key={i} className="row-between">
-                  <span className="ellipsis">{e.name}</span>
-                  <span className="muted num" style={{ flex: 'none' }}>{e.sets} × {e.reps}</span>
-                </li>
+            <section className="card" aria-label="Exercícios do dia" style={{ paddingTop: 12, paddingBottom: 8 }}>
+              <SectionHeader title={isToday ? 'Exercícios de hoje' : 'Exercícios do dia'} />
+              {planned.exercises.map((e, i) => (
+                <ListRow
+                  key={`${e.exerciseId}-${i}`}
+                  onClick={() => navigate(`/treino/exercicio/${e.exerciseId}`)}
+                  ariaLabel={`${e.name}: ${e.sets} séries de ${e.reps}. Ver histórico`}
+                  leading={<IconBadge icon={Dumbbell} bg="var(--surface-2)" />}
+                  title={e.name}
+                  subtitle={`${fmtNum(e.sets)} séries × ${fmtNum(e.reps)}${e.weightKg ? ` · ${fmtNum(e.weightKg, 1)} kg` : ''}`}
+                  trailing={<ChevronRight size={18} aria-hidden />}
+                />
               ))}
-              {planned.exercises.length > 3 && (
-                <li className="muted" style={{ fontSize: 13 }}>+ {fmtNum(planned.exercises.length - 3)} exercícios</li>
-              )}
-            </ul>
+            </section>
           )}
-          <button className={styles.startBtn} disabled={!planned.exercises.length} onClick={() => navigate(`/treino/sessao/${planned.id}`)}>
-            <Play size={18} fill="currentColor" aria-hidden /> Iniciar treino
-          </button>
-        </section>
+
+          <Button variant="primary" size="lg" icon={Play} fullWidth disabled={!planned.exercises.length} onClick={() => navigate(`/treino/sessao/${planned.id}`)}>
+            Iniciar treino
+          </Button>
+        </>
+      ) : hasPlan ? (
+        <>
+          <section className="card stack" style={{ gap: 8 }} aria-label="Treino do dia">
+            <h2 className={styles.restTitle}>Dia de descanso</h2>
+            <p className="muted">Nenhuma ficha planejada para este dia.</p>
+            <Button variant="ghost" style={{ alignSelf: 'flex-start', paddingLeft: 0 }} onClick={onPlan}>
+              Treinar mesmo assim
+            </Button>
+          </section>
+          <WeekProgress profile={profile} templates={templates} date={date} />
+        </>
       ) : (
-        <section className="card stack" style={{ gap: 8 }} aria-label="Treino do dia">
-          <h2 className={styles.restTitle}>{hasPlan ? 'Dia de descanso' : 'Monte sua semana'}</h2>
-          <p className="muted">
-            {hasPlan
-              ? 'Nenhuma ficha planejada para este dia.'
-              : templates.length
-                ? 'Escolha uma ficha para cada dia e ela aparece aqui pronta para começar.'
-                : 'Crie uma ficha de treino e defina em quais dias ela entra.'}
-          </p>
-          <button className="link-btn" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={onPlan}>
-            {hasPlan ? 'Treinar mesmo assim' : templates.length ? 'Definir rotina semanal' : 'Criar ficha'}
-          </button>
-        </section>
+        <EmptyState
+          illustration={mascotOn ? <Mascot state="treinando" size={120} decorative animate={profile.animationsEnabled !== false} /> : undefined}
+          icon={Dumbbell}
+          title="Monte sua semana"
+          description={
+            templates.length
+              ? 'Escolha uma ficha para cada dia e ela aparece aqui pronta para começar.'
+              : 'Crie uma ficha de treino e defina em quais dias ela entra.'
+          }
+          actionLabel={templates.length ? 'Definir rotina semanal' : 'Criar ficha'}
+          onAction={onPlan}
+        />
       )}
 
       {workouts.length > 0 && (
-        <section className="card" style={{ paddingTop: 8, paddingBottom: 8 }} aria-label="Registrado no dia">
+        <section className="card" style={{ paddingTop: 12, paddingBottom: 8 }} aria-label="Registrado no dia">
+          <SectionHeader title="Registrado" />
           {workouts.map((w) => {
             const t = workoutTotals(w);
             return (
-              <button key={w.id} className={styles.logRow} onClick={() => onEdit(w)}>
-                <Check size={18} color="var(--success)" aria-hidden />
-                <span className="grow ellipsis">{w.items.map((i) => i.name).join(', ') || 'Treino'}</span>
-                <span className="muted num" style={{ flex: 'none' }}>
-                  {fmtNum(t.minutes)} min · {fmtNum(t.kcal)} kcal
-                </span>
-              </button>
+              <ListRow
+                key={w.id}
+                onClick={() => onEdit(w)}
+                leading={<IconBadge icon={Check} color="var(--success)" bg="var(--success-soft)" />}
+                title={w.items.map((i) => i.name).join(', ') || 'Treino'}
+                subtitle={`${fmtNum(t.minutes)} min · ${fmtNum(t.kcal)} kcal`}
+                trailing={<ChevronRight size={18} aria-hidden />}
+              />
             );
           })}
         </section>
       )}
 
-      <section aria-label="Outra atividade">
-        <h2 className={styles.sectionLabel}>Outra atividade</h2>
+      <section aria-label="Outras atividades" className="stack" style={{ gap: 8 }}>
+        <SectionHeader title="Outras atividades" />
         <div className={styles.cardioGrid}>
           {(Object.keys(CARDIO) as CardioKind[]).map((k) => (
-            <button key={k} className={styles.chip} onClick={() => setCardio(k)}>
+            <Chip key={k} size="lg" onClick={() => setCardio(k)}>
               {CARDIO[k].label}
-            </button>
+            </Chip>
           ))}
         </div>
-        <button className="link-btn" style={{ marginTop: 4, padding: 0 }} onClick={onNew}>
+        <Button variant="ghost" icon={Plus} style={{ alignSelf: 'flex-start', paddingLeft: 0 }} onClick={onNew}>
           Registrar treino com exercícios
-        </button>
+        </Button>
       </section>
-
-      {hasPlan && <ThisWeek profile={profile} templates={templates} date={date} />}
 
       <QuickCardioSheet kind={cardio} onClose={() => setCardio(null)} date={day} />
     </>
   );
 }
 
-function ThisWeek({ profile, templates, date }: { profile: Profile; templates: Template[]; date: Date }) {
+/** "N / M treinos" na semana: círculo verde com check nos feitos, contorno nos planejados. */
+function WeekProgress({ profile, templates, date }: { profile: Profile; templates: Template[]; date: Date }) {
   const week = weekOf(date);
   const from = toDay(week[0]);
   const to = toDay(week[6]);
@@ -198,31 +233,27 @@ function ThisWeek({ profile, templates, date }: { profile: Profile; templates: T
   const todayKey = today();
 
   return (
-    <section className="card" style={{ paddingTop: 12, paddingBottom: 12 }} aria-label="Esta semana">
-      <div className={styles.weekRow}>
-        <span style={{ fontWeight: 600 }}>Esta semana</span>
-        <span className="muted num" style={{ fontSize: 13 }}>
-          {fmtNum(doneCount)} de {fmtNum(plannedDays.length)} treinos
-        </span>
-      </div>
-      {rows.map(({ d, key, t }) => {
-        const isToday = key === todayKey;
-        return (
-          <div key={key} className={`${styles.weekRow} ${styles.weekDay}`}>
-            <span className="ellipsis">
-              <b className={styles.wd} style={isToday ? { color: 'var(--accent)' } : undefined}>{WEEKDAY_SHORT[d.getDay()]}</b>
-              <span className={t ? undefined : 'muted'}>{t ? t.name : 'Descanso'}</span>
-            </span>
-            {done.has(key) ? (
-              <span className="row" style={{ gap: 4, fontSize: 12, color: 'var(--success)', flex: 'none' }}>
-                <Check size={14} aria-hidden /> feito
+    <section className="card" aria-label="Progresso da semana">
+      <SectionHeader
+        title="Progresso da semana"
+        aside={<span className="num" style={{ fontSize: 13, fontWeight: 700 }}>{fmtNum(doneCount)} / {fmtNum(plannedDays.length)} treinos</span>}
+      />
+      <ol className={styles.week}>
+        {rows.map(({ d, key, t }) => {
+          const isDone = done.has(key);
+          const state = isDone ? 'feito' : t ? 'planejado' : 'descanso';
+          return (
+            <li key={key} className={styles.weekDay} aria-label={`${WEEKDAY_NAMES[d.getDay()]}: ${t ? t.name : 'descanso'}, ${state}`}>
+              <span className={`${styles.dot} ${isDone ? styles.dotDone : t ? styles.dotPlanned : styles.dotRest}`} aria-hidden>
+                {isDone && <Check size={14} strokeWidth={3} />}
               </span>
-            ) : isToday ? (
-              <span style={{ fontSize: 12, color: 'var(--accent)', flex: 'none' }}>hoje</span>
-            ) : null}
-          </div>
-        );
-      })}
+              <span className={key === todayKey ? styles.wdToday : styles.wd} aria-hidden>
+                {WEEKDAY_SHORT[d.getDay()]}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
@@ -230,31 +261,48 @@ function ThisWeek({ profile, templates, date }: { profile: Profile; templates: T
 function TemplatesTab({ profile, templates }: { profile: Profile; templates: Template[] }) {
   const navigate = useNavigate();
   if (templates.length === 0) {
-    return <EmptyState icon={ClipboardList} text="Nenhuma ficha de treino." actionLabel="Criar ficha" onAction={() => navigate('/treino/fichas/nova')} />;
+    return (
+      <EmptyState
+        illustration={profile.mascotEnabled !== false ? <Mascot state="treinando" size={120} decorative animate={profile.animationsEnabled !== false} /> : undefined}
+        icon={Dumbbell}
+        title="Nenhuma ficha ainda"
+        description="Monte sua primeira ficha com exercícios, séries, repetições e carga."
+        actionLabel="Criar ficha"
+        onAction={() => navigate('/treino/fichas/nova')}
+      />
+    );
   }
   const options = [{ value: '', label: 'Descanso' }, ...templates.map((t) => ({ value: t.id, label: t.name }))];
+  const daysOf = (t: Template) => WEEK_ORDER.filter((wd) => plannedTemplate(profile, wd, templates)?.id === t.id);
   return (
     <>
-      {templates.map((t) => (
-        <div key={t.id} className="card row">
-          <button className="grow" style={{ textAlign: 'left', color: 'var(--text)', minHeight: 44, minWidth: 0 }} onClick={() => navigate(`/treino/fichas/${t.id}`)}>
-            <div className={`${styles.tplName} ellipsis`}>{t.name}</div>
-            <div className="label ellipsis">{t.exercises.map((e) => e.name).join(' · ') || 'Sem exercícios'}</div>
-          </button>
-          <button
-            className="btn-ghost"
-            style={{ background: 'var(--accent)', color: 'var(--accent-ink)', fontWeight: 700 }}
-            onClick={() => navigate(`/treino/sessao/${t.id}`)}
-            disabled={!t.exercises.length}
-            aria-label={`Iniciar ${t.name}`}
-          >
-            <Play size={16} fill="currentColor" aria-hidden /> Iniciar
-          </button>
-        </div>
-      ))}
-      <button className="btn-ghost" style={{ width: '100%' }} onClick={() => navigate('/treino/fichas/nova')}>
-        <Plus size={18} aria-hidden /> Nova ficha
-      </button>
+      {templates.map((t) => {
+        const days = daysOf(t);
+        return (
+          <div key={t.id} className={`card ${styles.tpl}`}>
+            <button className={styles.tplMain} onClick={() => navigate(`/treino/fichas/${t.id}`)} aria-label={`Editar ficha ${t.name}`}>
+              <IconBadge icon={Dumbbell} size={44} />
+              <span className="grow" style={{ minWidth: 0 }}>
+                <span className={`${styles.tplName} ellipsis`}>{t.name}</span>
+                <span className={`${styles.tplMeta} ellipsis`}>
+                  {t.exercises.length ? `${fmtNum(t.exercises.length)} ${t.exercises.length === 1 ? 'exercício' : 'exercícios'} · ${t.exercises.map((e) => e.name).join(' · ')}` : 'Sem exercícios'}
+                </span>
+                {days.length > 0 && (
+                  <span className={styles.days}>
+                    {days.map((wd) => (
+                      <span key={wd} className={styles.dayChip}>{WEEKDAY_SHORT[wd]}</span>
+                    ))}
+                  </span>
+                )}
+              </span>
+            </button>
+            <IconButton icon={Play} variant="primary" label={`Iniciar ${t.name}`} disabled={!t.exercises.length} onClick={() => navigate(`/treino/sessao/${t.id}`)} />
+          </div>
+        );
+      })}
+      <Button variant="secondary" icon={Plus} fullWidth onClick={() => navigate('/treino/fichas/nova')}>
+        Nova ficha
+      </Button>
 
       <section className="card stack" style={{ gap: 4 }} aria-label="Rotina semanal">
         <h2 className={styles.tplName}>Rotina semanal</h2>

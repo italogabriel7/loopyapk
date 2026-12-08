@@ -8,6 +8,7 @@ import { useUndoDelete } from '../../hooks/useUndoDelete';
 import { newId } from '../../repos/base';
 import { isNoteEmpty, noteRepo } from '../../repos/noteRepo';
 import { NOTE_COLORS, noteBg } from './noteColors';
+import { useConfirm } from '../../components/ConfirmDialog';
 import styles from './NoteEditorPage.module.css';
 
 type Draft = Pick<Note, 'title' | 'body' | 'checklist' | 'color' | 'pinned' | 'photos'>;
@@ -40,6 +41,7 @@ export default function NoteEditorPage() {
 
 function Editor({ noteId, initial, exists }: { noteId: string; initial: Draft; exists: boolean }) {
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const undoDelete = useUndoDelete();
   const [draft, setDraft] = useState<Draft>(initial);
   const [palette, setPalette] = useState(false);
@@ -93,6 +95,7 @@ function Editor({ noteId, initial, exists }: { noteId: string; initial: Draft; e
   };
 
   const remove = async () => {
+    if (created.current && !(await confirm({ title: 'Excluir nota?', message: 'Você pode desfazer logo em seguida.', confirmLabel: 'Excluir', danger: true }))) return;
     clearTimeout(timer.current);
     deleted.current = true; // não salvar de novo ao desmontar
     if (!created.current) return navigate(-1);

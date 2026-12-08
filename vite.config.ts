@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 
-const BG = '#0B0B0C';
+const BG = '#0B0B10';
 
 export default defineConfig({
   define: {
@@ -17,7 +17,7 @@ export default defineConfig({
       filename: 'sw.ts',
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png', 'robots.txt'],
+      includeAssets: ['icons/icon.svg', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'robots.txt'],
       manifest: {
         id: '/',
         name: 'Loopy',
@@ -43,7 +43,7 @@ export default defineConfig({
         ]
       },
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}']
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,webmanifest,woff2}']
       },
       devOptions: {
         enabled: true,

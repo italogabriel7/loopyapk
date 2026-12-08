@@ -18,6 +18,26 @@ interface Props {
 }
 
 const ANIM_MS = 220;
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Altura do teclado virtual (visualViewport), para a folha subir junto. */
+function useKeyboardInset(active: boolean) {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!active || !vv) return;
+    const update = () => setInset(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+      setInset(0);
+    };
+  }, [active]);
+  return inset > 80 ? inset : 0;
+}
 
 /** Bottom sheet: fecha arrastando para baixo, com Esc, no X ou no botão voltar do Android. */
 export function Sheet({ open, onClose, title, children, footer, headerAction, tall }: Props) {
@@ -25,8 +45,25 @@ export function Sheet({ open, onClose, title, children, footer, headerAction, ta
   const [visible, setVisible] = useState(false);
   const [drag, setDrag] = useState(0);
   const startY = useRef<number | null>(null);
+  const ref = useRef<HTMLElement>(null);
+  const kb = useKeyboardInset(open);
 
   useBackClose(open, onClose);
+
+  // foco: entra na folha ao abrir, fica preso nela (Tab) e volta ao elemento de origem ao fechar
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const t = setTimeout(() => {
+      const el = ref.current;
+      if (!el || el.contains(document.activeElement)) return;
+      (el.querySelector<HTMLElement>('[autofocus]') ?? el).focus({ preventScroll: true });
+    }, 60);
+    return () => {
+      clearTimeout(t);
+      if (prev && document.contains(prev)) prev.focus({ preventScroll: true });
+    };
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -58,15 +95,37 @@ export function Sheet({ open, onClose, title, children, footer, headerAction, ta
     setDrag(0);
   };
 
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Tab' || !ref.current) return;
+    const f = [...ref.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0];
+    const last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   return createPortal(
-    <div className={`${styles.overlay} ${visible ? styles.overlayIn : ''}`} onClick={onClose}>
+    <div className={`${styles.overlay} ${visible ? styles.overlayIn : ''}`} style={kb ? { paddingBottom: kb } : undefined} onClick={onClose}>
       <section
+        ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
         className={`${styles.sheet} ${tall ? styles.tall : ''}`}
-        style={{ transform: visible ? `translateY(${drag}px)` : 'translateY(100%)', transition: drag ? 'none' : undefined }}
+        style={{
+          transform: visible ? `translateY(${drag}px)` : 'translateY(100%)',
+          transition: drag ? 'none' : undefined,
+          maxHeight: kb ? `calc(100dvh - ${kb}px - var(--safe-top) - 16px)` : undefined
+        }}
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={onKeyDown}
       >
         <header
           className={styles.header}

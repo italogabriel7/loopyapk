@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Battery, Moon } from 'lucide-react';
+import { BatteryMedium, Moon } from 'lucide-react';
 import { today } from '../../domain/dates';
 import { checkinRepo } from '../../repos/checkinRepo';
 import styles from './CheckinCard.module.css';
@@ -34,7 +34,7 @@ export function CheckinCard() {
   return (
     <section className="card stack" style={{ gap: 10 }} aria-label="Check-in de hoje">
       <span className="label">Como você acordou?</span>
-      {row('Energia', <Battery size={16} aria-hidden />, 'energy')}
+      {row('Energia', <BatteryMedium size={16} aria-hidden />, 'energy')}
       {row('Sono', <Moon size={16} aria-hidden />, 'sleep')}
     </section>
   );
