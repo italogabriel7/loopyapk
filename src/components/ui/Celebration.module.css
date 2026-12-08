@@ -6,7 +6,7 @@
 }
 .badge {
   display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%;
-  background: var(--accent); color: var(--accent-ink);
+  background: var(--accent-fill); color: var(--accent-ink);
   animation: jump 1s cubic-bezier(.3, .7, .4, 1) 3;
 }
 .title { font-size: 22px; font-weight: 800; }

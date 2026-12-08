@@ -9,7 +9,7 @@
 }
 .out { color: var(--text-2); opacity: .5; }
 .today { color: var(--accent); font-weight: 700; }
-.sel { background: var(--accent); color: var(--on-accent); font-weight: 700; opacity: 1; }
+.sel { background: var(--accent-fill); color: var(--on-accent); font-weight: 700; opacity: 1; }
 .dot {
   position: absolute;
   left: 50%;
@@ -18,6 +18,6 @@
   height: 4px;
   margin-left: -2px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 .sel .dot { background: var(--on-accent); }

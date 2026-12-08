@@ -31,7 +31,7 @@
 .num { font-size: 17px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .isToday .num { color: var(--accent); }
 .dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
-.dotOn { background: var(--accent); }
-.sel { background: var(--accent); }
+.dotOn { background: var(--accent-fill); }
+.sel { background: var(--accent-fill); }
 .sel .wd, .sel .num { color: var(--accent-ink); }
 .sel .dotOn { background: var(--accent-ink); }

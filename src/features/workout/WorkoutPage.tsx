@@ -243,7 +243,7 @@ function TemplatesTab({ profile, templates }: { profile: Profile; templates: Tem
           </button>
           <button
             className="btn-ghost"
-            style={{ background: 'var(--accent)', color: 'var(--accent-ink)', fontWeight: 700 }}
+            style={{ background: 'var(--accent-fill)', color: 'var(--accent-ink)', fontWeight: 700 }}
             onClick={() => navigate(`/treino/sessao/${t.id}`)}
             disabled={!t.exercises.length}
             aria-label={`Iniciar ${t.name}`}

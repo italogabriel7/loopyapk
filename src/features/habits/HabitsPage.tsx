@@ -73,7 +73,7 @@ export default function HabitsPage() {
                       aria-label={`${h.name}: ${done ? 'feito hoje' : 'não feito hoje'}`}
                       onClick={() => void habitRepo.toggle(h.id, day)}
                     >
-                      {done && <Check size={20} color="var(--accent-ink)" strokeWidth={3} aria-hidden />}
+                      {done && <Check size={20} color="var(--ink-dark)" strokeWidth={3} aria-hidden />}
                     </button>
                     <span className="grow" style={{ minWidth: 0 }}>
                       <span className={`${styles.name} ellipsis`}>{h.name}</span>

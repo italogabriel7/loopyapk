@@ -18,5 +18,5 @@
   background: var(--surface);
 }
 .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
-.primary { background: var(--accent); color: var(--on-accent); }
+.primary { background: var(--accent-fill); color: var(--on-accent); }
 .danger { background: var(--danger); color: #fff; }

@@ -23,7 +23,7 @@
 .setRow input { height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 .setN { text-align: center; font-weight: 700; color: var(--text-muted); }
 .check { display: grid; place-items: center; width: 48px; height: 44px; border-radius: var(--radius-control); background: var(--surface-2); color: var(--text-muted); }
-.setDone .check { background: var(--accent); color: var(--accent-ink); }
+.setDone .check { background: var(--accent-fill); color: var(--accent-ink); }
 .setDone .setN { color: var(--accent); }
 
 .stat { margin-top: 4px; font-size: var(--fs-stat); font-weight: var(--fw-stat); font-variant-numeric: tabular-nums; }

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 
-const BG = '#0B0B0C';
+const BG = '#0B0B10';
 
 export default defineConfig({
   define: {

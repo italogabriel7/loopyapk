@@ -15,7 +15,7 @@
 .workoutName { display: block; margin-top: 2px; font-size: var(--fs-title); font-weight: var(--fw-title); }
 .start {
   flex: none; min-height: var(--touch); padding: 0 16px; border-radius: var(--radius-control);
-  background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 700;
+  background: var(--accent-fill); color: var(--accent-ink); font-size: 14px; font-weight: 700;
 }
 .start:active { transform: scale(.97); }
 .start:disabled { opacity: .5; }

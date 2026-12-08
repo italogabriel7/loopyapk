@@ -17,7 +17,7 @@
   gap: 4px;
   min-height: var(--touch);
   padding: 4px 0;
-  color: #8E8E95;
+  color: var(--text-3);
   transition: color 150ms;
 }
 .active { color: var(--accent); }

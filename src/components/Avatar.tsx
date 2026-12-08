@@ -20,7 +20,7 @@ export function Avatar({ name, photo, size = 44, onClick }: { name?: string; pho
         overflow: 'hidden',
         display: 'grid',
         placeItems: 'center',
-        background: url ? 'var(--surface-2)' : 'var(--accent)',
+        background: url ? 'var(--surface-2)' : 'var(--accent-fill)',
         color: 'var(--on-accent)',
         fontSize: size * 0.42,
         fontWeight: 700

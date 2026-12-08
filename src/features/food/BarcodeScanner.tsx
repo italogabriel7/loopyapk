@@ -90,7 +90,7 @@ export function BarcodeScanner({ open, onClose, onCode }: { open: boolean; onClo
         <div className="row">
           <Keyboard size={20} aria-hidden />
           <input className="input" inputMode="numeric" placeholder="Ou digite o código" value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ''))} />
-          <button className="btn-ghost" disabled={!manual} style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}>
+          <button className="btn-ghost" disabled={!manual} style={{ background: 'var(--accent-fill)', color: 'var(--on-accent)' }}>
             OK
           </button>
         </div>

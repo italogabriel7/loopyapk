@@ -52,7 +52,7 @@ export default function ShoppingListPage() {
 
       <form className="row" onSubmit={add}>
         <input className="input" placeholder="Ex.: 2 kg tomate" aria-label="Novo item" value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="btn-ghost" aria-label="Adicionar item" disabled={!text.trim()} style={{ background: 'var(--accent)', color: 'var(--on-accent)', height: 48 }}>
+        <button className="btn-ghost" aria-label="Adicionar item" disabled={!text.trim()} style={{ background: 'var(--accent-fill)', color: 'var(--on-accent)', height: 48 }}>
           <Plus size={20} />
         </button>
       </form>
@@ -75,7 +75,7 @@ export default function ShoppingListPage() {
                   display: 'grid',
                   placeItems: 'center',
                   border: it.checked ? 'none' : '2px solid var(--text-2)',
-                  background: it.checked ? 'var(--accent)' : 'transparent',
+                  background: it.checked ? 'var(--accent-fill)' : 'transparent',
                   color: 'var(--on-accent)'
                 }}
               >

@@ -83,7 +83,7 @@ export default function RoutinePage() {
             role="tab"
             aria-selected={d === weekday}
             className="pill"
-            style={d === weekday ? { background: 'var(--accent)', color: 'var(--on-accent)' } : undefined}
+            style={d === weekday ? { background: 'var(--accent-fill)', color: 'var(--on-accent)' } : undefined}
             onClick={() => setWeekday(d)}
           >
             {WEEKDAY_SHORT[d]}

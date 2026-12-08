@@ -62,7 +62,7 @@ export default function WrappedPage() {
     setSharing(true);
     try {
       const { toBlob } = await import('html-to-image');
-      const blob = await toBlob(cardRef.current, { pixelRatio: 2, backgroundColor: '#0B0B0C' });
+      const blob = await toBlob(cardRef.current, { pixelRatio: 2, backgroundColor: '#0B0B10' });
       if (!blob) throw new Error('imagem');
       const file = new File([blob], `loopy-${month}-${i + 1}.png`, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {

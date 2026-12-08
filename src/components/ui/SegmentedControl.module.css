@@ -13,4 +13,4 @@
   font-weight: 600;
   transition: background 150ms, color 150ms;
 }
-.on { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.on { background: var(--accent-fill); color: var(--accent-ink); font-weight: 700; }

@@ -5,4 +5,4 @@
   flex: 1; min-width: 44px; height: 44px; border-radius: var(--radius-control);
   background: var(--surface-2); color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums;
 }
-.dot[aria-checked='true'] { background: var(--accent); color: var(--accent-ink); }
+.dot[aria-checked='true'] { background: var(--accent-fill); color: var(--accent-ink); }

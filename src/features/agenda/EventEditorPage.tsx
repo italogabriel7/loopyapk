@@ -11,7 +11,7 @@ import { useUndoDelete } from '../../hooks/useUndoDelete';
 import { eventRepo } from '../../repos/eventRepo';
 import { cancelEvent, scheduleEvent, snoozeEvent } from '../../services/notifications';
 
-export const EVENT_COLORS = ['#E2FF1F', '#FF5A1F', '#5B8DEF', '#2EC5FF', '#3DDC84', '#8E7CFF', '#FF4D4F'];
+export const EVENT_COLORS = ['#A78BFA', '#E2FF1F', '#FF5A1F', '#5B8DEF', '#2EC5FF', '#3DDC84', '#8E7CFF', '#FF4D4F'];
 const REMINDERS = [
   { value: 0, label: 'Na hora' },
   { value: 10, label: '10 min' },
