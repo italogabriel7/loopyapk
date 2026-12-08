@@ -24,7 +24,7 @@ export function VoiceNoteButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button className="icon-btn" aria-label="Nota ou compromisso por voz" onClick={() => setOpen(true)}>
+      <button className="icon-btn icon-btn--soft" aria-label="Nota ou compromisso por voz" onClick={() => setOpen(true)}>
         <Mic size={22} aria-hidden />
       </button>
       {/* desmonta ao fechar: uma gravação em andamento é descartada */}

@@ -1,0 +1,4 @@
+.dayTitle { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.dayEmpty { margin: 0; padding: 16px; border-radius: var(--r-md); background: var(--surface); border: 1px dashed var(--border-strong); color: var(--text-2); font-size: 14px; text-align: center; }
+.time { flex: none; width: 48px; font-size: 13px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.done { text-decoration: line-through; color: var(--text-2); }

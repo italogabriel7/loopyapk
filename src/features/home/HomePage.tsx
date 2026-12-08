@@ -24,7 +24,7 @@ import { StatTile } from '../../components/ui/StatTile';
 import { WeekStrip } from '../../components/ui/WeekStrip';
 import type { Profile, Template } from '../../db/types';
 import { macroGoals, sumNutrients } from '../../domain/calories';
-import { capitalize, firstName, fmtDayHeader, fmtNum, minutesOf, today } from '../../domain/dates';
+import { firstName, fmtNum, minutesOf, today, WEEKDAY_SHORT } from '../../domain/dates';
 import { estimateMinutes, plannedTemplate } from '../../domain/weeklyPlan';
 import { useDay } from '../../hooks/useDay';
 import { useDaysWithData } from '../../hooks/useDaysWithData';
@@ -403,7 +403,7 @@ function UpcomingEvents() {
           onClick={() => navigate(`/agenda/${o.event.id}`)}
           leading={
             <span className={styles.when}>
-              <span>{capitalize(fmtDayHeader(o.at).split(',')[0])}</span>
+              <span>{WEEKDAY_SHORT[o.at.getDay()]}</span>
               <b>{o.at.getDate()}</b>
             </span>
           }
