@@ -1,12 +1,15 @@
-/* Altura = 8 + item (49) + 6 = ~63px, mais o safe-area somado UMA vez, só aqui. */
+/* Altura = --nav-h (64) + safe-area, somado UMA vez, só aqui. */
 .nav {
   position: fixed;
   left: 0; right: 0; bottom: 0;
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  padding: 8px 8px calc(env(safe-area-inset-bottom) + 6px);
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding: 6px 8px var(--safe-bottom);
   background: var(--nav-bg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   border-top: 1px solid var(--border);
 }
 .item {
@@ -14,11 +17,23 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   min-height: var(--touch);
-  padding: 4px 0;
   color: var(--text-3);
-  transition: color 150ms;
+  transition: color var(--dur) var(--ease-out);
 }
-.active { color: var(--accent); }
-.label { font-size: 11px; line-height: 1; font-weight: 500; }
+.pill {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  transition: background-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+.item:active .pill { transform: scale(.94); }
+.active { color: var(--lilac); }
+.active .pill { background: var(--primary-soft); }
+.label { font-size: 11px; line-height: 1; font-weight: 600; }
+
+/* teclado aberto: a nav sai da frente */
+:global(.kb-open) .nav { display: none; }
