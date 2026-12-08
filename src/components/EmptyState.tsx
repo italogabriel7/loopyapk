@@ -1,15 +1,40 @@
-import type { LucideIcon } from 'lucide-react';
-import { Plus } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Plus, type LucideIcon } from 'lucide-react';
+import { Button } from './ui/Button';
+import s from './ui/primitives.module.css';
 
-/** Toda lista vazia tem um botão de criar. */
-export function EmptyState({ icon: Icon, text, actionLabel, onAction }: { icon: LucideIcon; text: string; actionLabel: string; onAction: () => void }) {
+interface Props {
+  /** Ícone (quando não há ilustração do mascote). */
+  icon?: LucideIcon;
+  /** Ilustração no lugar do ícone (ex.: <Mascot />). */
+  illustration?: ReactNode;
+  title?: string;
+  /** Texto de apoio. `text` é o nome antigo. */
+  description?: string;
+  text?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  /** Sem fundo de card (quando já está dentro de um). */
+  bare?: boolean;
+}
+
+/** Estado vazio: ilustração, título, texto e uma ação primária. */
+export function EmptyState({ icon: Icon, illustration, title, description, text, actionLabel, onAction, bare }: Props) {
+  const body = description ?? text;
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '28px 16px', textAlign: 'center' }}>
-      <Icon size={32} color="var(--text-2)" aria-hidden />
-      <p className="body" style={{ color: 'var(--text-2)' }}>{text}</p>
-      <button className="btn-ghost" onClick={onAction} style={{ color: 'var(--accent)' }}>
-        <Plus size={18} /> {actionLabel}
-      </button>
+    <div className={`${bare ? '' : 'card'} ${s.empty}`}>
+      {illustration ?? (Icon && (
+        <span className={s.emptyIcon} aria-hidden>
+          <Icon size={28} />
+        </span>
+      ))}
+      {title && <h2 className={s.emptyTitle}>{title}</h2>}
+      {body && <p className={title ? s.emptyText : `${s.emptyText} body`}>{body}</p>}
+      {actionLabel && onAction && (
+        <Button variant="primary" icon={Plus} onClick={onAction} className={s.emptyAction}>
+          {actionLabel}
+        </Button>
+      )}
     </div>
   );
 }

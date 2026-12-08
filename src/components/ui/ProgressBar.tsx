@@ -7,7 +7,7 @@ interface Props {
   label?: string;
 }
 
-/** Barra horizontal com trilho --surface-2. */
+/** Barra horizontal com trilho --surface-3. */
 export function ProgressBar({ value, max, color, height, label }: Props) {
   const pct = Math.max(0, Math.min(100, (value / Math.max(max, 1)) * 100));
   const h = height ?? 6;
@@ -18,9 +18,9 @@ export function ProgressBar({ value, max, color, height, label }: Props) {
       aria-valuenow={Math.round(value)}
       aria-valuemin={0}
       aria-valuemax={Math.round(max)}
-      style={{ height: height ? h : 'var(--bar-h)', borderRadius: h / 2, background: 'var(--surface-2)', overflow: 'hidden' }}
+      style={{ height: height ? h : 'var(--bar-h)', borderRadius: h / 2, background: 'var(--surface-3)', overflow: 'hidden' }}
     >
-      <span style={{ display: 'block', height: '100%', width: `${pct}%`, borderRadius: h / 2, background: color, transition: 'width .3s' }} />
+      <span style={{ display: 'block', height: '100%', width: `${pct}%`, borderRadius: h / 2, background: color, transition: 'width var(--dur-slow) var(--ease-out)' }} />
     </div>
   );
 }

@@ -9,22 +9,17 @@ interface Props {
   onSelect: (d: Date) => void;
   /** Dias (yyyy-MM-dd) com algum registro: ganham o pontinho. */
   daysWithData?: ReadonlySet<string>;
+  /** false quando o botão de calendário já está no PageHeader. */
+  calendarButton?: boolean;
 }
 
 const SWIPE_PX = 50;
 const monthShort = (d: Date) => capitalize(d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''));
 
-/** Semana de segunda a domingo. Deslizar troca de semana; o calendário abre um seletor de data. */
-export function WeekStrip({ selected, onSelect, daysWithData }: Props) {
-  const days = weekOf(selected);
-  const now = new Date();
-  const start = useRef<{ x: number; y: number } | null>(null);
-  const swiped = useRef(false);
+/** Botão de calendário que abre o seletor de data nativo (usado no PageHeader ou na WeekStrip). */
+export function DatePickerButton({ value, onChange, variant = 'surface' }: { value: Date; onChange: (d: Date) => void; variant?: 'surface' | 'plain' }) {
   const picker = useRef<HTMLInputElement>(null);
-  const crossesMonth = !isSameMonth(days[0], days[6]);
-  const monthLabel = `${monthShort(days[0])} – ${monthShort(days[6])}`;
-
-  const openPicker = () => {
+  const open = () => {
     const el = picker.current;
     if (!el) return;
     try {
@@ -34,6 +29,33 @@ export function WeekStrip({ selected, onSelect, daysWithData }: Props) {
       el.click();
     }
   };
+  return (
+    <span className={styles.pickerWrap}>
+      <button type="button" className={`${styles.cal} ${variant === 'surface' ? styles.calSurface : ''}`} onClick={open} aria-label="Escolher data" title="Escolher data">
+        <CalendarDays size={20} aria-hidden />
+      </button>
+      <input
+        ref={picker}
+        type="date"
+        className={styles.picker}
+        tabIndex={-1}
+        aria-hidden
+        value={toDay(value)}
+        onChange={(e) => e.target.value && onChange(parseDay(e.target.value))}
+      />
+    </span>
+  );
+}
+
+/** Semana de segunda a domingo. Deslizar troca de semana. */
+export function WeekStrip({ selected, onSelect, daysWithData, calendarButton = true }: Props) {
+  const days = weekOf(selected);
+  const now = new Date();
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const crossesMonth = !isSameMonth(days[0], days[6]);
+  const showToday = !isSameDay(selected, now);
+  const showTop = crossesMonth || showToday || calendarButton;
 
   return (
     <div
@@ -62,34 +84,19 @@ export function WeekStrip({ selected, onSelect, daysWithData }: Props) {
         }
       }}
     >
-      <div className={styles.top}>
-        {crossesMonth ? (
-          <button type="button" className={styles.month} onClick={openPicker} aria-label={`${monthLabel}. Escolher data`}>
-            {monthLabel}
-          </button>
-        ) : (
-          <span />
-        )}
-        <div className={styles.actions}>
-          {!isSameDay(selected, now) && (
-            <button type="button" className={styles.today} onClick={() => onSelect(now)}>
-              Hoje
-            </button>
-          )}
-          <button type="button" className={styles.cal} onClick={openPicker} aria-label="Escolher data">
-            <CalendarDays size={18} aria-hidden />
-          </button>
-          <input
-            ref={picker}
-            type="date"
-            className={styles.picker}
-            tabIndex={-1}
-            aria-hidden
-            value={toDay(selected)}
-            onChange={(e) => e.target.value && onSelect(parseDay(e.target.value))}
-          />
+      {showTop && (
+        <div className={styles.top}>
+          <span className={styles.month}>{crossesMonth ? `${monthShort(days[0])} – ${monthShort(days[6])}` : ''}</span>
+          <div className={styles.actions}>
+            {showToday && (
+              <button type="button" className={styles.today} onClick={() => onSelect(now)}>
+                Hoje
+              </button>
+            )}
+            {calendarButton && <DatePickerButton value={selected} onChange={onSelect} variant="plain" />}
+          </div>
         </div>
-      </div>
+      )}
       <div className={styles.row} role="tablist" aria-label="Dias da semana">
         {days.map((d) => {
           const sel = isSameDay(d, selected);

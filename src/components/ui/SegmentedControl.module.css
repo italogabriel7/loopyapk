@@ -2,15 +2,16 @@
   display: grid;
   gap: 4px;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--surface);
+  border: 1px solid var(--border);
 }
 .tab {
-  height: 44px;
-  border-radius: 10px;
-  color: var(--text-muted);
+  height: 40px;
+  border-radius: var(--r-sm);
+  color: var(--text-2);
   font-size: 14px;
   font-weight: 600;
-  transition: background 150ms, color 150ms;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
 }
-.on { background: var(--accent-fill); color: var(--accent-ink); font-weight: 700; }
+.on { background: var(--primary-solid); color: var(--on-primary); font-weight: 700; box-shadow: 0 4px 14px rgba(124, 77, 235, .35); }

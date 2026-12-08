@@ -5,6 +5,8 @@ interface ToastOptions {
   /** Mostra o botão "Desfazer". */
   undo?: () => void | Promise<void>;
   duration?: number;
+  /** Ícone/ilustração à esquerda (ex.: mascote hidratando). */
+  icon?: ReactNode;
 }
 interface ToastState extends ToastOptions {
   id: number;
@@ -35,6 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {toast && (
         <div key={toast.id} className={styles.toast} role="status" aria-live="polite">
+          {toast.icon && <span className={styles.icon} aria-hidden>{toast.icon}</span>}
           <span className="body">{toast.message}</span>
           {toast.undo && (
             <button

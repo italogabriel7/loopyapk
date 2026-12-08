@@ -1,37 +1,42 @@
 .wrap { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.top { display: flex; align-items: center; justify-content: space-between; height: 32px; margin-bottom: 4px; }
-.actions { position: relative; display: flex; align-items: center; gap: 4px; }
-.month {
-  min-height: var(--touch); margin: -6px 0; padding: 0 2px;
-  color: var(--text-muted); font-size: 13px; font-weight: 600;
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: 4px; }
+.actions { display: flex; align-items: center; gap: 4px; }
+.month { color: var(--text-2); font-size: 13px; font-weight: 600; }
+.today {
+  min-height: var(--touch); margin: -6px 0; padding: 0 10px;
+  color: var(--lilac); font-size: 13px; font-weight: 700;
 }
-.today { min-height: var(--touch); margin: -6px 0; padding: 0 8px; color: var(--accent); font-size: 13px; font-weight: 600; }
+
+.pickerWrap { position: relative; display: inline-flex; }
 .cal {
   display: grid; place-items: center;
-  width: var(--touch); height: var(--touch); margin: -6px -10px -6px 0;
-  color: var(--text-muted); border-radius: 50%;
+  width: var(--touch); height: var(--touch);
+  color: var(--text-2); border-radius: var(--r-sm);
+  transition: background-color var(--dur) var(--ease-out);
 }
 .cal:active { background: var(--surface-2); }
+.calSurface { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
 /* input nativo invisível só para abrir o seletor de data */
 .picker { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
 
-.row { display: flex; justify-content: space-between; }
+.row { display: flex; justify-content: space-between; gap: 2px; }
 .day {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 3px;
   width: 44px;
-  padding: 8px 0;
-  border-radius: var(--radius-day);
+  height: 60px;
+  border-radius: 14px;
   color: var(--text);
-  transition: background 150ms, color 150ms;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
-.wd { font-size: 12px; color: var(--text-muted); line-height: 1.2; }
-.num { font-size: 17px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.isToday .num { color: var(--accent); }
-.dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
-.dotOn { background: var(--accent-fill); }
-.sel { background: var(--accent-fill); }
-.sel .wd, .sel .num { color: var(--accent-ink); }
-.sel .dotOn { background: var(--accent-ink); }
+.wd { font-size: 12px; color: var(--text-2); line-height: 1.2; }
+.num { font-size: 17px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.isToday .num { color: var(--lilac); }
+.dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+.dotOn { background: var(--lilac); }
+.sel { background: var(--primary-solid); box-shadow: 0 6px 18px rgba(124, 77, 235, .4); }
+.sel .wd, .sel .num { color: var(--on-primary); }
+.sel .dotOn { background: var(--on-primary); }

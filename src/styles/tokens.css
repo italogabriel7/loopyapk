@@ -38,6 +38,7 @@
   --success:      #22C55E;
   --success-soft: rgba(34, 197, 94, 0.16);
   --danger:       #F43F5E;
+  --danger-solid: #E11D48;   /* fundo de botão com texto branco */
   --warning:      #FBBF24;
 
   /* ---- Macros ---- */
