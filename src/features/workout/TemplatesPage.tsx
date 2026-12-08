@@ -69,7 +69,7 @@ function Editor({ template }: { template: Template | null }) {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg">{template ? 'Editar ficha' : 'Nova ficha'}</h1>
+        <h1 className="display">{template ? 'Editar ficha' : 'Nova ficha'}</h1>
         {template && (
           <button
             className="icon-btn text-danger"
@@ -183,7 +183,7 @@ function RunMode({ template }: { template: Template }) {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg ellipsis">{template.name}</h1>
+        <h1 className="display ellipsis">{template.name}</h1>
       </header>
       <section className="card row-between">
         <span className="title-lg num">{mm}:{ss}</span>

@@ -1,14 +1,14 @@
-.bar {
+/* Altura = 8 + item (49) + 6 = ~63px, mais o safe-area somado UMA vez, só aqui. */
+.nav {
   position: fixed;
   left: 0; right: 0; bottom: 0;
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--bottombar-h) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
-  background: var(--surface);
+  padding: 8px 8px calc(env(safe-area-inset-bottom) + 6px);
+  background: var(--nav-bg);
+  border-top: 1px solid var(--border);
 }
-
 .item {
   display: flex;
   flex-direction: column;
@@ -16,10 +16,9 @@
   justify-content: center;
   gap: 4px;
   min-height: var(--touch);
-  color: var(--text-2);
+  padding: 4px 0;
+  color: #8E8E95;
   transition: color 150ms;
 }
-
 .active { color: var(--accent); }
-
-.label { font-size: 12px; line-height: 1; }
+.label { font-size: 11px; line-height: 1; font-weight: 500; }

@@ -1,3 +1,4 @@
+body { margin: 0; }
 html, body, #root {
   background: var(--bg);
   color: var(--text);
@@ -9,7 +10,7 @@ html, body, #root {
 body { overscroll-behavior-y: none; }
 
 /* ---- tipografia (seção 5.2) ---- */
-.display  { font-size: 28px; font-weight: 600; color: var(--text); }
+.display  { font-size: var(--fs-h1); font-weight: var(--fw-h1); letter-spacing: var(--ls-h1); line-height: 1.15; color: var(--text); }
 .title-lg { font-size: 22px; font-weight: 600; color: var(--text); }
 .title-md { font-size: 18px; font-weight: 500; color: var(--text); }
 .body-lg  { font-size: 16px; font-weight: 400; color: var(--text); }
@@ -21,7 +22,7 @@ body { overscroll-behavior-y: none; }
 /* ---- tela ---- */
 .screen {
   padding: calc(16px + var(--safe-top)) var(--screen-x)
-           calc(var(--bottombar-h) + var(--safe-bottom) + 16px);
+           calc(var(--nav-h) + var(--safe-bottom) + 16px);
   min-height: 100dvh;
 }
 .screen--full { padding-bottom: calc(24px + var(--safe-bottom)); }
@@ -30,7 +31,7 @@ body { overscroll-behavior-y: none; }
 /* ---- card ---- */
 .card {
   border-radius: var(--radius-card);
-  padding: 16px;
+  padding: var(--pad-card);
   background: var(--surface);
 }
 
@@ -120,6 +121,6 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; resize: ver
 .text-accent { color: var(--accent); }
 .link-btn { min-height: var(--touch); padding: 0 4px; color: var(--accent); font-weight: 600; }
 .divider { height: 1px; background: var(--divider); margin: 4px 0; }
-.bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.bar { height: var(--bar-h); border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .bar > span { display: block; height: 100%; border-radius: 3px; transition: width 300ms; }
 .form-stack { display: flex; flex-direction: column; gap: 16px; }

@@ -1,15 +1,15 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useProfile } from '../hooks/useProfile';
-import { BottomBar } from './BottomBar';
+import { BottomNav } from './ui/BottomNav';
 
-/** Layout das telas principais: conteúdo + BottomBar fixa. */
+/** Layout das telas principais: conteúdo + BottomNav fixa. */
 export function AppShell() {
   return (
     <>
       <main>
         <Outlet />
       </main>
-      <BottomBar />
+      <BottomNav />
     </>
   );
 }

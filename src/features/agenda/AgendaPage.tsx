@@ -5,7 +5,7 @@ import { addDays, isSameDay, startOfDay, startOfMonth } from 'date-fns';
 import { CalendarDays, Circle, CheckCircle2, Repeat } from 'lucide-react';
 import { EmptyState } from '../../components/EmptyState';
 import { Fab } from '../../components/Fab';
-import { SegmentedTabs } from '../../components/SegmentedTabs';
+import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { capitalize, fmtDayHeader, toDay } from '../../domain/dates';
 import { occursOn } from '../../domain/recurrence';
 import { eventRepo, type Occurrence } from '../../repos/eventRepo';
@@ -47,9 +47,9 @@ export default function AgendaPage() {
   return (
     <div className="screen stack">
       <header className="page-header">
-        <h1 className="title-lg">Agenda</h1>
+        <h1 className="display">Agenda</h1>
       </header>
-      <SegmentedTabs items={[{ value: 'lista', label: 'Lista' }, { value: 'mes', label: 'Mês' }]} value={tab} onChange={setTab} />
+      <SegmentedControl options={[{ value: 'lista', label: 'Lista' }, { value: 'mes', label: 'Mês' }]} value={tab} onChange={setTab} />
 
       {tab === 'lista' ? (
         <>

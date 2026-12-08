@@ -39,7 +39,7 @@ describe('fluxo principal', () => {
     const profile = await db.profile.get('me');
     expect(profile?.name).toBe('Ana');
     expect(profile?.kcalGoal).toBeGreaterThan(1000);
-    expect(within(card).getByText('Consumido').parentElement?.textContent).toContain('0 kcal');
+    expect(within(card).getByText('Consumido').nextElementSibling?.textContent).toBe('0');
 
     // registra uma refeição de hoje
     await act(async () => {
@@ -53,6 +53,6 @@ describe('fluxo principal', () => {
       });
     });
 
-    await waitFor(() => expect(within(card).getByText('Consumido').parentElement?.textContent).toContain('260 kcal'));
+    await waitFor(() => expect(within(card).getByText('Consumido').nextElementSibling?.textContent).toBe('260'));
   }, 15000);
 });

@@ -135,7 +135,7 @@ export default function SettingsPage() {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg">Configurações</h1>
+        <h1 className="display">Configurações</h1>
       </header>
 
       <section className="card stack">

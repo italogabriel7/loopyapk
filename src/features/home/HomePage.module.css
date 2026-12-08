@@ -1,16 +1,31 @@
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
+.header { display: flex; align-items: center; gap: 8px; }
+.date { margin-top: 2px; font-size: 14px; color: var(--text-muted); }
+.small { display: block; font-size: 12px; color: var(--text-muted); }
 
-.row {
-  display: grid;
-  grid-template-columns: 20px 1fr 20px;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-}
+/* card de calorias: Meta / Consumido / Treino */
+.kv { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; margin: 0; font-size: 14px; }
+.kv > div { display: flex; justify-content: space-between; gap: 8px; }
+.kv dt { color: var(--text-muted); }
+.kv dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.row + .row { border-top: 1px solid var(--divider); }
+/* treino do dia */
+.workout { display: flex; align-items: center; gap: 12px; }
+.workoutMain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: var(--touch); text-align: left; color: var(--text); }
+.workoutIcon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--surface-2); }
+.workoutName { display: block; margin-top: 2px; font-size: var(--fs-title); font-weight: var(--fw-title); }
+.start {
+  flex: none; min-height: var(--touch); padding: 0 16px; border-radius: var(--radius-control);
+  background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 700;
+}
+.start:active { transform: scale(.97); }
+.start:disabled { opacity: .5; }
+
+/* Atividade / Passos */
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; color: var(--text); }
+.stat { margin-top: 4px; font-size: var(--fs-stat); font-weight: var(--fw-stat); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.unit { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+
+/* próximo compromisso */
+.next { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; color: var(--text); }
+.nextTime { flex: none; min-width: 48px; font-size: var(--fs-title); font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.nextTitle { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; }

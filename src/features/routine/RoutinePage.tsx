@@ -63,7 +63,7 @@ export default function RoutinePage() {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg">Rotina semanal</h1>
+        <h1 className="display">Rotina semanal</h1>
         <button
           className="link-btn row"
           disabled={!blocks?.length}

@@ -1,25 +1,35 @@
 :root {
-  --bg:            #0B0B0C;  /* fundo de todas as telas */
-  --surface:       #1A1A1C;  /* cards, bottom bar, sheets */
-  --surface-2:     #242427;  /* campos, chips não selecionados, trilha dos anéis */
-  --accent:        #E2FF1F;  /* seleção, barras, item ativo, botão principal, FAB */
-  --on-accent:     #0B0B0C;
-  --calories:      #FF5A1F;  /* calorias consumidas */
-  --burned:        #5B8DEF;  /* calorias gastas / duração */
-  --water:         #2EC5FF;
-  --steps:         #E2FF1F;
-  --success:       #3DDC84;
-  --danger:        #FF4D4F;
-  --text:          #FFFFFF;
-  --text-2:        #9A9AA0;
-  --divider:       #2C2C30;
+  /* ---- Cores (Loopy v2) ---- */
+  --bg:          #0B0B0C;
+  --surface:     #1A1A1C;
+  --surface-2:   #26262A;
+  --nav-bg:      #141416;
+  --border:      #222226;
+  --text:        #FFFFFF;
+  --text-muted:  #A1A1A8;
+  --accent:      #E5FF1F;  /* limão: ação principal, item ativo */
+  --accent-ink:  #111111;  /* texto sobre o limão */
+  --water:       #5AB4FF;
+  --protein:     #6E8BFF;
+  --carbs:       #E5FF1F;
+  --fat:         #FF8A3D;
+  --success:     #7BD88F;
+  --danger:      #FF5C5C;
+
+  /* nomes antigos, mantidos como apelidos para as telas ainda não redesenhadas */
+  --on-accent:   var(--accent-ink);
+  --text-2:      var(--text-muted);
+  --divider:     #2C2C30;
+  --calories:    #FF8A3D;
+  --burned:      #6E8BFF;
+  --steps:       var(--accent);
 
   /* blocos da rotina */
   --blk-faculdade: #8E7CFF;
   --blk-academia:  #3DDC84;
   --blk-trabalho:  #5B8DEF;
   --blk-refeicao:  #FF9F43;
-  --blk-estudo:    #E2FF1F;
+  --blk-estudo:    #E5FF1F;
   --blk-sono:      #6B6B75;
   --blk-outro:     #9A9AA0;
 
@@ -31,16 +41,31 @@
   --note-purple:   #241F3D;
   --note-green:    #0F2E1D;
 
-  /* layout */
-  --screen-x: 20px;
-  --bottombar-h: 72px;
+  /* ---- Tipografia ---- */
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --fs-h1: 28px;    --fw-h1: 800;  --ls-h1: -0.5px;
+  --fs-title: 16px; --fw-title: 700;
+  --fs-body: 14px;
+  --fs-small: 12px;
+  --fs-stat: 22px;  --fw-stat: 800;
+
+  /* ---- Forma e espaçamento ---- */
+  --radius-card: 22px;
+  --radius-control: 12px;
+  --radius-day: 14px;
+  --pad-card: 18px;
+  --gap-section: 14px;
+  --pad-page-x: 20px;
+  --bar-h: 6px;
+
+  /* ---- Layout ---- */
+  --screen-x: var(--pad-page-x);
+  /* altura da BottomNav sem o safe-area (8 + 49 + 6) */
+  --nav-h: 64px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
-  --gap-card: 12px;
-  --radius-card: 16px;
-  --radius-field: 12px;
+  --gap-card: var(--gap-section);
+  --radius-field: var(--radius-control);
   --touch: 44px;
   --ease-sheet: cubic-bezier(.2, .8, .2, 1);
-
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

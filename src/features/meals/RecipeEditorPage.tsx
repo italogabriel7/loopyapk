@@ -53,7 +53,7 @@ function Editor({ recipe }: { recipe: Recipe | null }) {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg">{recipe ? 'Editar receita' : 'Nova receita'}</h1>
+        <h1 className="display">{recipe ? 'Editar receita' : 'Nova receita'}</h1>
         {recipe && (
           <button
             className="icon-btn text-danger"

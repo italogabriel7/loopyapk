@@ -1,0 +1,32 @@
+.kicker { font-size: 12px; font-weight: 600; letter-spacing: .4px; color: var(--accent); }
+.heroName { margin: 4px 0 0; font-size: 22px; font-weight: 800; line-height: 1.2; }
+.heroMeta { margin-top: 4px; font-size: 13px; color: var(--text-muted); }
+.exList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.startBtn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 50px; border-radius: 14px;
+  background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 700;
+}
+.startBtn:active { transform: scale(.98); }
+.startBtn:disabled { opacity: .5; }
+.restTitle { margin: 0; font-size: 18px; font-weight: 700; }
+
+.logRow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; text-align: left; color: var(--text); font-size: 14px; }
+.logRow + .logRow { border-top: 1px solid var(--surface-2); }
+
+.sectionLabel { margin: 0 0 8px; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.cardioGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.chip {
+  height: 44px; border-radius: var(--radius-control);
+  background: var(--surface); color: var(--text); font-size: 13px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px;
+}
+.chip:active { transform: scale(.97); }
+
+.weekRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; font-size: 14px; }
+.weekDay { border-top: 1px solid var(--surface-2); }
+.wd { display: inline-block; width: 40px; }
+
+.tplName { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-title); }
+.planRow { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; padding: 4px 0; }
+.planDay { font-size: 14px; color: var(--text-muted); }

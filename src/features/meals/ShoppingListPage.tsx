@@ -42,7 +42,7 @@ export default function ShoppingListPage() {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg">Lista de compras</h1>
+        <h1 className="display">Lista de compras</h1>
         {checkedCount > 0 && (
           <button className="link-btn" onClick={clearChecked}>
             Limpar marcados

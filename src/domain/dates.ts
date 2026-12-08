@@ -23,6 +23,8 @@ export const weekOf = (d: Date): Date[] => {
 };
 
 export const fmtLong = (d: Date) => format(d, "EEEE, d 'de' MMMM", { locale: ptBR });
+/** "Segunda, 7 de dezembro" */
+export const fmtWeekdayDate = (d: Date) => `${WEEKDAY_NAMES[d.getDay()]}, ${format(d, "d 'de' MMMM", { locale: ptBR })}`;
 export const fmtShort = (d: Date) => format(d, 'dd/MM');
 export const fmtMonth = (d: Date) => format(d, "MMMM 'de' yyyy", { locale: ptBR });
 export const fmtWeekdayShort = (d: Date) => format(d, 'EEEEEE', { locale: ptBR }).replace('.', '');
@@ -46,3 +48,6 @@ export const minutesOf = (t: HHmm) => {
 };
 
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Primeiro nome com a inicial maiúscula: "ítalo gabriel" → "Ítalo". */
+export const firstName = (full: string) => capitalize((full.trim().split(/\s+/)[0] ?? '').toLocaleLowerCase('pt-BR'));

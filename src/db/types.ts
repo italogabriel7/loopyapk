@@ -30,6 +30,11 @@ export type Goal = 'perder' | 'manter' | 'ganhar';
 
 export interface ProfileSettings {
   glassSizes: number[];
+  /**
+   * Rotina semanal de treino: dia da semana ('0' = domingo … '6' = sábado) → id da ficha.
+   * Ausente ou null = descanso. Fica no jsonb `profiles.settings`, então sincroniza sem migração.
+   */
+  weeklyPlan?: Record<string, string | null>;
 }
 
 export interface Profile extends SyncFields {

@@ -37,7 +37,7 @@ export default function RecipesPage() {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg">Marmitas</h1>
+        <h1 className="display">Marmitas</h1>
         <button className="icon-btn" aria-label="Lista de compras" onClick={() => navigate('/compras')}>
           <ShoppingCart size={22} />
         </button>

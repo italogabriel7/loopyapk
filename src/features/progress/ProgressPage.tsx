@@ -6,7 +6,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Fab } from '../../components/Fab';
 import { LineChart } from '../../components/LineChart';
 import { PhotoViewer } from '../../components/PhotoViewer';
-import { SegmentedTabs } from '../../components/SegmentedTabs';
+import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { usePhotoURL } from '../../components/usePhotoURL';
 import type { Measurement, PhotoRef } from '../../db/types';
 import { fmtNum, fmtShort, parseDay, shiftDay, today } from '../../domain/dates';
@@ -32,7 +32,7 @@ export default function ProgressPage() {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg">Progresso</h1>
+        <h1 className="display">Progresso</h1>
       </header>
 
       {list?.length === 0 ? (
@@ -44,7 +44,7 @@ export default function ProgressPage() {
               <h2 className="title-md">Peso</h2>
               {weights.length > 0 && <span className="title-md num">{fmtNum(weights[weights.length - 1].value, 1)} kg</span>}
             </div>
-            <SegmentedTabs items={[{ value: '30', label: '30 dias' }, { value: '90', label: '90 dias' }, { value: '365', label: '1 ano' }]} value={range} onChange={setRange} />
+            <SegmentedControl options={[{ value: '30', label: '30 dias' }, { value: '90', label: '90 dias' }, { value: '365', label: '1 ano' }]} value={range} onChange={setRange} />
             {weights.length > 0 ? <LineChart points={weights} unit="kg" /> : <p className="body muted">Sem pesagens neste período.</p>}
           </section>
 

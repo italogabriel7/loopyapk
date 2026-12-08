@@ -132,7 +132,7 @@ function Editor({ event }: { event: AgendaEvent | null }) {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg">{event ? 'Compromisso' : 'Novo compromisso'}</h1>
+        <h1 className="display">{event ? 'Compromisso' : 'Novo compromisso'}</h1>
         {event && (
           <button className="icon-btn text-danger" aria-label="Excluir compromisso" onClick={remove}>
             <Trash2 size={20} />

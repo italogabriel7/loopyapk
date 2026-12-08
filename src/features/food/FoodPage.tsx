@@ -1,25 +1,34 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Copy, Plus, UtensilsCrossed } from 'lucide-react';
-import { DayStrip } from '../../components/DayStrip';
-import { EmptyState } from '../../components/EmptyState';
-import { Fab } from '../../components/Fab';
-import { PhotoStrip } from '../../components/PhotoPicker';
+import { Copy, Plus } from 'lucide-react';
+import { MacroBars } from '../../components/ui/MacroBars';
+import { ProgressBar } from '../../components/ui/ProgressBar';
+import { SwipeToDelete } from '../../components/ui/SwipeToDelete';
+import { useUndoToast } from '../../components/ui/UndoToast';
+import { WeekStrip } from '../../components/ui/WeekStrip';
 import { useToast } from '../../components/Toast';
-import type { Meal, MealType } from '../../db/types';
+import type { Meal, MealItem, MealType } from '../../db/types';
 import { macroGoals, sumNutrients } from '../../domain/calories';
 import { fmtNum, shiftDay } from '../../domain/dates';
 import { useDay } from '../../hooks/useDay';
+import { useDaysWithData } from '../../hooks/useDaysWithData';
 import { useProfile } from '../../hooks/useProfile';
-import { MEAL_LABEL, MEAL_TYPES, mealRepo, mealTotals } from '../../repos/mealRepo';
+import { MEAL_LABEL, mealRepo, mealTotals } from '../../repos/mealRepo';
 import { MealSheet } from './MealSheet';
+import styles from './FoodPage.module.css';
+
+/** As quatro refeições fixas. "Ceia" (dado antigo) só aparece se tiver algo no dia. */
+const FIXED_MEALS: MealType[] = ['cafe', 'almoco', 'lanche', 'jantar'];
+const FOOD_SOURCES = ['meals'] as const;
 
 export default function FoodPage() {
   const [day, date, setDay] = useDay();
   const [params, setParams] = useSearchParams();
   const profile = useProfile();
   const toast = useToast();
+  const undoToast = useUndoToast();
+  const marked = useDaysWithData(date, [...FOOD_SOURCES]);
   const meals = useLiveQuery(() => mealRepo.byDate(day), [day]);
   const yesterdayCount = useLiveQuery(async () => (await mealRepo.byDate(shiftDay(day, -1))).length, [day]) ?? 0;
   const [sheet, setSheet] = useState<{ meal?: Meal; type?: MealType } | null>(null);
@@ -39,96 +48,91 @@ export default function FoodPage() {
   const total = sumNutrients((meals ?? []).map(mealTotals));
   const goal = profile?.kcalGoal ?? 2000;
   const macros = macroGoals(goal);
+  const types: MealType[] = meals?.some((m) => m.type === 'ceia') ? [...FIXED_MEALS, 'ceia'] : FIXED_MEALS;
 
   const repeatYesterday = async () => {
     const n = await mealRepo.copyDay(shiftDay(day, -1), day);
-    toast.show(`${n} refeição(ões) copiada(s) de ontem`);
+    toast.show(`${fmtNum(n)} ${n === 1 ? 'refeição copiada' : 'refeições copiadas'} de ontem`);
+  };
+
+  const deleteItem = async (meal: Meal, index: number, item: MealItem) => {
+    const before = meal.items;
+    const after = before.filter((_, j) => j !== index);
+    if (after.length === 0) {
+      await mealRepo.remove(meal.id);
+      undoToast.show(`Excluído: ${item.name}`, () => mealRepo.restore(meal.id));
+    } else {
+      await mealRepo.update(meal.id, { items: after });
+      undoToast.show(`Excluído: ${item.name}`, () => mealRepo.update(meal.id, { items: before }));
+    }
   };
 
   return (
     <div className="screen stack">
       <header className="page-header">
-        <h1 className="title-lg">Comida</h1>
-        {yesterdayCount > 0 && (
+        <h1 className="display">Comida</h1>
+        {meals?.length === 0 && yesterdayCount > 0 && (
           <button className="link-btn row" onClick={repeatYesterday}>
-            <Copy size={16} /> Repetir ontem
+            <Copy size={16} aria-hidden /> Repetir ontem
           </button>
         )}
       </header>
 
-      <DayStrip selected={date} onSelect={setDay} />
+      <WeekStrip selected={date} onSelect={setDay} daysWithData={marked} />
 
-      <section className="card stack" aria-label="Total do dia">
-        <div className="row-between">
-          <span className="title-lg num">
-            {fmtNum(total.kcal)} <span className="label">/ {fmtNum(goal)} kcal</span>
+      <section className="card stack" style={{ gap: 14 }} aria-label="Total do dia">
+        <div className="row-between" style={{ alignItems: 'baseline' }}>
+          <span className="num">
+            <span style={{ fontSize: 26, fontWeight: 800 }}>{fmtNum(total.kcal)}</span>
+            <span className="muted" style={{ fontSize: 14 }}> / {fmtNum(goal)} kcal</span>
           </span>
-          <span className="label num">{fmtNum(Math.max(0, goal - total.kcal))} restantes</span>
+          <span className="muted num" style={{ fontSize: 13 }}>
+            {total.kcal > goal ? `${fmtNum(total.kcal - goal)} acima` : `${fmtNum(goal - total.kcal)} restantes`}
+          </span>
         </div>
-        <div className="grid-3">
-          <MacroBar label="Proteína" value={total.protein} goal={macros.protein} color="var(--burned)" />
-          <MacroBar label="Carbo" value={total.carb} goal={macros.carb} color="var(--accent)" />
-          <MacroBar label="Gordura" value={total.fat} goal={macros.fat} color="var(--calories)" />
-        </div>
+        <ProgressBar value={total.kcal} max={goal} color={total.kcal > goal ? 'var(--danger)' : 'var(--accent)'} height={8} label="Calorias do dia" />
+        <MacroBars variant="compact" protein={total.protein} carbs={total.carb} fat={total.fat} goals={{ protein: macros.protein, carbs: macros.carb, fat: macros.fat }} />
       </section>
 
-      {meals && meals.length === 0 && (
-        <EmptyState icon={UtensilsCrossed} text="Nenhuma refeição neste dia." actionLabel="Registrar refeição" onAction={() => setSheet({})} />
-      )}
-
       {meals &&
-        meals.length > 0 &&
-        MEAL_TYPES.map((t) => {
+        types.map((t) => {
           const group = meals.filter((m) => m.type === t);
+          const items = group.flatMap((m) => m.items.map((it, i) => ({ meal: m, it, i })));
           const kcal = group.reduce((s, m) => s + mealTotals(m).kcal, 0);
+          const label = MEAL_LABEL[t];
           return (
-            <section key={t} className="stack" style={{ gap: 8 }}>
-              <div className="section-title">
-                <h2 className="title-md">{MEAL_LABEL[t]}</h2>
-                <div className="row">
-                  <span className="label num">{fmtNum(kcal)} kcal</span>
-                  <button className="icon-btn" aria-label={`Adicionar em ${MEAL_LABEL[t]}`} onClick={() => setSheet({ type: t })}>
-                    <Plus size={20} color="var(--accent)" />
-                  </button>
+            <section key={t} className="card" aria-label={label}>
+              <div className="row-between">
+                <div>
+                  <h2 className={styles.mealName}>{label}</h2>
+                  <p className={styles.mealSub}>{items.length ? `${fmtNum(kcal)} kcal` : 'Nada registrado'}</p>
                 </div>
-              </div>
-              {group.map((m) => (
-                <button key={m.id} className="card" style={{ textAlign: 'left', color: 'var(--text)', display: 'flex', flexDirection: 'column', gap: 8 }} onClick={() => setSheet({ meal: m })}>
-                  <div className="row-between">
-                    <span className="label">{m.time}</span>
-                    <span className="body num" style={{ color: 'var(--calories)', fontWeight: 600 }}>{fmtNum(mealTotals(m).kcal)} kcal</span>
-                  </div>
-                  <span className="body">{m.items.map((i) => `${i.name} (${fmtNum(i.grams)} g)`).join(', ')}</span>
-                  {m.note && <span className="label">{m.note}</span>}
-                  <PhotoStrip photos={m.photos} />
+                <button className={styles.add} aria-label={`Adicionar ao ${label.toLowerCase()}`} onClick={() => setSheet({ type: t })}>
+                  <Plus size={20} strokeWidth={2.4} aria-hidden />
                 </button>
-              ))}
+              </div>
+              {items.length > 0 && (
+                <ul className={styles.items}>
+                  {items.map(({ meal, it, i }) => (
+                    <li key={`${meal.id}-${i}`} className={styles.itemRow}>
+                      <SwipeToDelete label={it.name} onDelete={() => void deleteItem(meal, i, it)}>
+                        <button className={styles.item} onClick={() => setSheet({ meal })}>
+                          <span className="grow" style={{ minWidth: 0 }}>
+                            <span className={`${styles.itemName} ellipsis`}>{it.name}</span>
+                            <span className={styles.itemPortion}>{fmtNum(it.grams)} g</span>
+                          </span>
+                          <span className="muted num">{fmtNum(it.kcal)}</span>
+                        </button>
+                      </SwipeToDelete>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           );
         })}
 
-      {meals && meals.length === 0 && yesterdayCount > 0 && (
-        <button className="btn-ghost" onClick={repeatYesterday}>
-          <Copy size={18} /> Repetir refeições de ontem
-        </button>
-      )}
-
-      <Fab label="Registrar refeição" onClick={() => setSheet({})} />
       <MealSheet open={!!sheet} onClose={() => setSheet(null)} date={day} meal={sheet?.meal} defaultType={sheet?.type} />
-    </div>
-  );
-}
-
-export function MacroBar({ label, value, goal, color }: { label: string; value: number; goal: number; color: string }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span className="label">{label}</span>
-      <div className="bar" role="progressbar" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemax={goal}>
-        <span style={{ width: `${Math.min(100, (value / Math.max(goal, 1)) * 100)}%`, background: color }} />
-      </div>
-      <span className="label num">
-        {fmtNum(value)}/{fmtNum(goal)} g
-      </span>
     </div>
   );
 }

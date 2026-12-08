@@ -1,0 +1,7 @@
+.wrap { position: relative; overflow: hidden; }
+.delete {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 88px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--danger); color: #111; font-size: 12px; font-weight: 700;
+}
+.content { position: relative; background: var(--surface); touch-action: pan-y; }

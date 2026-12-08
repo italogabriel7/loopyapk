@@ -56,7 +56,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <button className="icon-btn" aria-label="Voltar" onClick={() => navigate(-1)}>
           <ArrowLeft size={24} />
         </button>
-        <h1 className="title-lg">Perfil</h1>
+        <h1 className="display">Perfil</h1>
         <button className="icon-btn" aria-label="Configurações" onClick={() => navigate('/configuracoes')}>
           <Settings size={22} />
         </button>
