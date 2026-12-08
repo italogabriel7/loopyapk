@@ -12,3 +12,4 @@ supabase/.branches
 supabase/colar-no-sql-editor.sql
 supabase/colar-push.sql
 supabase/.push-secrets-*
+supabase/seed/*.xlsx
