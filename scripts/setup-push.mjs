@@ -45,11 +45,23 @@ const priv = jwk.d;
 const cron = randomBytes(32).toString('hex');
 
 console.log('1/3 Gravando os segredos no Supabase…');
-execFileSync(
-  'npx',
-  ['--yes', 'supabase@latest', 'secrets', 'set', '--project-ref', ref, `VAPID_PUBLIC=${pub}`, `VAPID_PRIVATE=${priv}`, `VAPID_SUBJECT=mailto:${email}`, `CRON_SECRET=${cron}`],
-  { cwd: root, stdio: ['ignore', 'ignore', 'inherit'], shell: process.platform === 'win32' }
-);
+// Os valores vão por um arquivo temporário (--env-file), não pela linha de comando:
+// assim não aparecem em mensagens de erro nem na lista de processos.
+const tmp = path.join(root, 'supabase', `.push-secrets-${process.pid}.env`);
+fs.writeFileSync(tmp, `VAPID_PUBLIC=${pub}\nVAPID_PRIVATE=${priv}\nVAPID_SUBJECT=mailto:${email}\nCRON_SECRET=${cron}\n`, { mode: 0o600 });
+try {
+  execFileSync('npx', ['--yes', 'supabase@latest', 'secrets', 'set', '--project-ref', ref, '--env-file', tmp, '--yes'], {
+    cwd: root,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    shell: process.platform === 'win32'
+  });
+} catch (e) {
+  const hide = (s) => String(s ?? '').replaceAll(priv, '***').replaceAll(cron, '***');
+  console.error('Não consegui gravar os segredos no Supabase. Nada foi alterado.\n' + hide(e.stderr) + hide(e.stdout));
+  process.exit(1);
+} finally {
+  fs.rmSync(tmp, { force: true });
+}
 
 console.log('2/3 Atualizando o .env…');
 envText = /^VITE_VAPID_PUBLIC=.*$/m.test(envText)
