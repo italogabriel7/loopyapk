@@ -113,7 +113,7 @@
 /* ---------- SearchInput ---------- */
 .search { position: relative; }
 .searchIcon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
-.searchInput { height: 44px; padding-left: 40px; padding-right: 44px; background: var(--surface); }
+.search .searchInput { height: 44px; padding-left: 40px; padding-right: 44px; background: var(--surface); }
 .searchInput::-webkit-search-cancel-button { display: none; }
 .searchClear { position: absolute; right: 0; top: 0; }
 

@@ -9,6 +9,7 @@ import { atTime, toDay, toTime } from '../../domain/dates';
 import { REPEAT_LABEL } from '../../domain/recurrence';
 import { useUndoDelete } from '../../hooks/useUndoDelete';
 import { eventRepo } from '../../repos/eventRepo';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { cancelEvent, scheduleEvent, snoozeEvent } from '../../services/notifications';
 
 export const EVENT_COLORS = ['#A78BFA', '#E2FF1F', '#FF5A1F', '#5B8DEF', '#2EC5FF', '#3DDC84', '#8E7CFF', '#FF4D4F'];
@@ -41,6 +42,7 @@ function Gone() {
 
 function Editor({ event }: { event: AgendaEvent | null }) {
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const toast = useToast();
   const undoDelete = useUndoDelete();
   const [params, setParams] = useSearchParams();
@@ -116,6 +118,7 @@ function Editor({ event }: { event: AgendaEvent | null }) {
 
   const remove = async () => {
     if (!event) return;
+    if (!(await confirm({ title: 'Excluir compromisso?', message: `“${event.title}” e os lembretes dele serão apagados.`, confirmLabel: 'Excluir', danger: true }))) return;
     navigate('/agenda', { replace: true });
     await undoDelete(eventRepo, event.id, 'Compromisso excluído', {
       onRemove: () => cancelEvent(event.id),
