@@ -20,5 +20,5 @@
   box-shadow: 0 24px 48px rgba(0, 0, 0, .55);
 }
 .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
-.primary { background: var(--accent-fill); color: var(--on-accent); }
-.danger { background: var(--danger-solid); color: #fff; }
+.buttons .primary { background: var(--accent-fill); color: var(--on-accent); border-color: transparent; }
+.buttons .danger { background: var(--danger-solid); color: #fff; border-color: transparent; }

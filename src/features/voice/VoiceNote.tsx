@@ -11,7 +11,7 @@ import { aiMessage, invokeAI } from '../../lib/ai';
 import { eventRepo } from '../../repos/eventRepo';
 import { noteRepo } from '../../repos/noteRepo';
 import { scheduleEvent } from '../../services/notifications';
-import { EVENT_COLORS } from '../agenda/EventEditorPage';
+import { EVENT_COLORS } from '../agenda/agendaFormat';
 import { useRecorder } from './useRecorder';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

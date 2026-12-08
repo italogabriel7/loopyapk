@@ -46,7 +46,7 @@ import { markCelebration } from '../../lib/mascot/celebrate';
 import { useMascotState } from '../../lib/mascot/useMascotState';
 import { useWaterBonus } from '../../services/weather';
 import { CheckinCard } from '../body/CheckinCard';
-import { fmtHour } from '../agenda/AgendaPage';
+import { fmtHour } from '../agenda/agendaFormat';
 import { WaterCard } from '../water/WaterCard';
 import { SuggestSheet } from './SuggestSheet';
 import styles from './HomePage.module.css';

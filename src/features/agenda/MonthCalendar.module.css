@@ -7,7 +7,7 @@
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-.out { color: var(--text-2); opacity: .5; }
+.out { color: var(--text-3); }
 .today { color: var(--accent); font-weight: 700; }
 .sel { background: var(--primary-solid); color: var(--on-primary); font-weight: 700; opacity: 1; box-shadow: 0 4px 14px rgba(124, 77, 235, .4); }
 .dot {

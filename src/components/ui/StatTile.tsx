@@ -27,7 +27,7 @@ export function StatTile({ icon: Icon, label, value, color, softColor, progress,
       <span className={s.tileLabel}>{label}</span>
       <span className={s.tileValue}>{value}</span>
       {progress && (
-        <span className={s.tileBar}>
+        <span className={s.tileBar} aria-hidden>
           <ProgressBar value={progress.value} max={progress.max} color={progress.value >= progress.max && progress.max > 0 ? 'var(--success)' : color} height={4} />
         </span>
       )}

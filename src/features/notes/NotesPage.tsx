@@ -88,7 +88,7 @@ export function NoteCard({ note, onOpen }: { note: Note; onOpen: () => void }) {
           <IconBadge icon={isList ? ListChecks : StickyNote} size={36} />
           {note.pinned && <Pin size={16} className={styles.pin} aria-label="Fixada" />}
         </div>
-        {note.title && <h3 className={styles.title}>{note.title}</h3>}
+        {note.title && <h2 className={styles.title}>{note.title}</h2>}
         {note.body && <p className={styles.body}>{note.body}</p>}
         {note.checklist.slice(0, 4).map((c) => (
           <span key={c.id} className={styles.check} style={{ opacity: c.done ? 0.6 : 1 }}>

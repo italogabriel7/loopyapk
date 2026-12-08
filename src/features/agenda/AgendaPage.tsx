@@ -16,13 +16,12 @@ import { occursOn } from '../../domain/recurrence';
 import { useProfile } from '../../hooks/useProfile';
 import { eventRepo, type Occurrence } from '../../repos/eventRepo';
 import { cancelEvent, scheduleEvent } from '../../services/notifications';
+import { fmtHour } from './agendaFormat';
 import { MonthCalendar } from './MonthCalendar';
 import { VoiceNoteButton } from '../voice/VoiceNote';
 import styles from './AgendaPage.module.css';
 
 type Tab = 'lista' | 'mes';
-
-export const fmtHour = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 /** "Hoje • Terça, 8 de dezembro" */
 const dayTitle = (d: Date) => {
